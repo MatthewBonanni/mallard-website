@@ -23,7 +23,7 @@ cd examples/sod && ../../build/src/mallard -i input.toml
 The last line runs the Sod shock tube in about a second and writes `solut/sod.pvd`,
 which ParaView opens. `build/src/mallard list templates` lists ready-to-run cases
 to copy (`mallard new cylinder` creates one with its mesh, run and post-processing
-scripts). Containers, Spack, GPU builds (CUDA, HIP), MPI and the other options are in
+scripts). Containers (Docker, Apptainer), portable Linux binaries (CPU only, 0.11.0 and newer; no compiling), Spack, GPU builds (CUDA, HIP), MPI and the other options are in
 [Installation](installation.md); the [tutorials](tutorials/index.md) then take
 you from this first run to multi-GPU LES, one step at a time.
 
@@ -35,7 +35,7 @@ you from this first run to multi-GPU LES, one step at a time.
 
     ---
 
-    - [Installation](installation.md): containers, Spack, and CMake builds for CPUs, NVIDIA and AMD GPUs, MPI
+    - [Installation](installation.md): containers (Docker, Apptainer), portable Linux binaries, Spack, and CMake builds for CPUs, NVIDIA and AMD GPUs, MPI
     - [Tutorials](tutorials/index.md): a numbered path from the Sod shock tube to multi-GPU LES and clusters
 
 -   :material-book-open-variant:{ .lg .middle } __User guide__
@@ -59,7 +59,8 @@ you from this first run to multi-GPU LES, one step at a time.
     [Grid convergence](guide/convergence.md) ·
     [Running and controlling jobs](guide/running.md) ·
     [Running in parallel](guide/parallel.md) ·
-    [Performance](guide/performance.md)
+    [Performance](guide/performance.md) ·
+    [Python](guide/python.md)
 
 -   :material-tune-variant:{ .lg .middle } __Input builder__
 
@@ -88,7 +89,7 @@ you from this first run to multi-GPU LES, one step at a time.
     ---
 
     - [Theory manual](theory/index.md): the equations and methods, as implemented
-    - [Numerical studies](numerics/overview.md) and [TENO-E details](numerics/teno_e.md)
+    - [Numerical studies](numerics/overview.md), [TENO-E details](numerics/teno_e.md) and [particle numerics](numerics/particles.md)
     - [What's original in Mallard](numerics/originality.md)
 
 -   :material-file-document-outline:{ .lg .middle } __Reference__
@@ -97,6 +98,7 @@ you from this first run to multi-GPU LES, one step at a time.
 
     - [Input reference](input.md): every key and its default
     - [Command line](guide/cli.md): `mallard` and its subcommands
+    - [Python API](guide/python_api.md): the `mallard` Python package
     - [Feature matrix](guide/features.md): which features combine, and the evidence
     - [Supported platforms](guide/support.md): what CI builds and runs
     - [Tools](tools.md), [Bibliography](references.md), <a href="api/">API reference</a>

@@ -50,6 +50,11 @@ DESCRIPTIONS = {
     "guide/physics.md": "Euler and Navier-Stokes equations, the perfect-gas reference state, viscosity laws and axisymmetric flows in Mallard.",
     "guide/thermochemistry.md": "Gas mixtures, Cantera mechanisms, transport, finite-rate chemistry with Strang or SIMPLER splitting, radiation and mallard reactor.",
     "guide/les.md": "Large-eddy simulation in Mallard: SGS models, filter width, the hybrid low-dissipation flux, the dissipation budget, TFLES and PaSR.",
+    "guide/particles.md": "Lagrangian particles in Mallard: tracers, solid particles with drag, forces and heat transfer, stiff particles, walls, per-particle quantities and particle probes.",
+    "guide/flamelet.md": "Tabulated chemistry in Mallard: flamelet/progress-variable (FPV) tables for the gas's thermodynamics, transport and progress-variable source.",
+    "guide/python.md": "The mallard Python package: every Mallard file as numpy arrays through the solver's own reader, and the post-processing commands as functions.",
+    "guide/python_api.md": "Reference of every public function and class of the mallard Python package, from their docstrings.",
+    "guide/cpp_api.md": "Mallard as a C++ library: run a case step by step from your own program, with the same results as mallard -i.",
     "guide/numerics.md": "Choosing Mallard's time step, reconstruction (first order, MUSCL, TENO-E orders 3 to 6), Riemann solver and other numerical options.",
     "guide/boundary_conditions.md": "Mallard's boundary conditions: walls, inflows, outflows, far fields, characteristic (NSCBC) boundaries and synthetic turbulence.",
     "guide/sources.md": "Gravity, constant mass flow, source terms as expressions, and sponge layers in Mallard.",
@@ -62,6 +67,7 @@ DESCRIPTIONS = {
     "guide/performance.md": "Measured throughput of Mallard on CPUs and A100 GPUs: the flow solver, 3D TENO-E setup and memory, reacting mixtures and chemistry.",
     "numerics/overview.md": "Mallard's numerical methods: finite volume discretization, time step, reconstruction, Riemann solvers, boundary conditions and viscous fluxes.",
     "numerics/teno_e.md": "How Mallard implements TENO-E reconstruction of orders 3 to 6 on unstructured 2D and 3D meshes.",
+    "numerics/particles.md": "How Mallard discretizes Lagrangian particles: the gas at a particle from TENO-E, location, exponential integration, bounces, migration and determinism.",
     "numerics/originality.md": "Which parts of Mallard's numerics are its own and which are published methods, with the closest prior work and the evidence.",
     "verification.md": "Observed orders of accuracy of every Mallard scheme on every cell type, from its convergence tests: reconstruction, Euler and Navier-Stokes, time integrators, boundaries, remapping.",
     "theory/index.md": "Mallard's theory manual: the equations it solves and the methods it solves them with, as implemented.",
@@ -81,6 +87,7 @@ DESCRIPTIONS = {
     "design/performance.md": "Design notes on single-GPU performance and parallel scaling of Mallard: TENO setup and memory, reacting mixtures, partitions.",
     "design/synthetic_inflow.md": "Design notes on synthetic turbulent inflow in Mallard: the digital filter and its injection through characteristic inlets.",
     "design/nscbc.md": "Design notes on Mallard's characteristic (NSCBC) boundary conditions and sponge layers.",
+    "design/python_package.md": "Design notes on the mallard Python package: the post-processing layer, the solver bindings as an optional extension, extras.",
     "design/axisymmetric.md": "Design notes on axisymmetric (r-z) flows in Mallard: revolved finite volumes, sources, the axis and reconstruction.",
 }
 
@@ -138,7 +145,11 @@ def main():
     if "installation.md" not in pages:
         # releases before docs/installation.md kept the installation guide in the README
         readme = (docsrc / "README.md").read_text()
-        body = readme[readme.index("## Building"):readme.index("## Contributing")]
+        start, end = re.search(r"^## Building\b", readme, re.M), re.search(r"^## Contributing\b", readme, re.M)
+        if not start or not end or end.start() <= start.start():
+            sys.exit(f"pages.py: {docs_ref} has no docs/installation.md, and its README.md has no "
+                     "'## Building' ... '## Contributing' sections to take Installation from")
+        body = readme[start.start():end.start()]
         pages["installation.md"] = ("README.md", "# Installation\n\n" + body.rstrip() + "\n")
     if (docsrc / "CONTRIBUTING.md").is_file():
         pages["contributing.md"] = ("CONTRIBUTING.md", (docsrc / "CONTRIBUTING.md").read_text())
@@ -169,7 +180,10 @@ def main():
                 for cand in (p + ".md", (p + "/" if p else "") + "index.md"):
                     if (content / cand).exists() or cand.removeprefix("docs/") in pages:
                         return f"{label}({posixpath.relpath(cand, page_dir)}{frag}{title})"
-                print(f"warning: {page}: no page for {target}")
+                # A release's copy (devsite.py) has only the documentation pages: its links to the root
+                # site's home, gallery, validation and media stay absolute, as intended
+                if (content / "validation.md").exists() or p.startswith("docs/"):
+                    print(f"warning: {page}: no page for {target}")
                 return m.group(0)
             if re.match(r"^[a-z]+:", target) or target.startswith("#") or not path:
                 return f"{label}({target}{title})"
@@ -186,7 +200,8 @@ def main():
                 print(f"warning: {page}: {target} is not in the repository")
             return f"{label}({GITHUB}{kind}/{gh_ref}/{repo_target}{frag}{title})"
 
-        return outside_code(text, lambda t: LINK.sub(fix, t))
+        # A wrapped line that starts with "#434" is prose on GitHub but a heading to Python-Markdown
+        return outside_code(text, lambda t: HASH_LINE.sub(r"\\#", LINK.sub(fix, t)))
 
     for page, (repo_path, text) in pages.items():
         text = rewrite(page, repo_path, text)
@@ -202,17 +217,23 @@ def main():
         out = docs / img[len("docs/"):]
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(docsrc / img, out)
-    # The input builder's data (docs/builder.md): the key catalog setup records, and the
-    # case templates of `mallard new`
+    # The input builder's data (docs/builder.md): the key catalog setup records (docs/input-keys/,
+    # one file per key; docs/input-keys.json before Mallard #845) and the case templates of
+    # `mallard new`. The page fails at runtime without them, so the build fails instead.
     keys = sorted((docsrc / "docs" / "input-keys").glob("*.json"))
     if keys:
         catalog = {urllib.parse.unquote(f.name.removesuffix(".json")): json.loads(f.read_text()) for f in keys}
         (docs / "input-keys.json").write_text(json.dumps(catalog, indent=1) + "\n")
+    elif (docsrc / "docs" / "input-keys.json").is_file():
+        shutil.copy(docsrc / "docs" / "input-keys.json", docs / "input-keys.json")
+    else:
+        sys.exit(f"pages.py: {docs_ref} has no key catalog (docs/input-keys/) for the input builder")
     manifest = docsrc / "templates" / "manifest.toml"
-    if manifest.is_file():
-        templates = [{k: t[k] for k in ("name", "summary", "dim") if k in t}
-                     for t in tomllib.loads(manifest.read_text()).get("templates", [])]
-        (docs / "templates.json").write_text(json.dumps(templates, indent=1) + "\n")
+    if not manifest.is_file():
+        sys.exit(f"pages.py: {docs_ref} has no templates/manifest.toml for the input builder")
+    templates = [{k: t[k] for k in ("name", "summary", "dim") if k in t}
+                 for t in tomllib.loads(manifest.read_text()).get("templates", [])]
+    (docs / "templates.json").write_text(json.dumps(templates, indent=1) + "\n")
     write_nav(site, docs, pages)
     check_front_matter(content)
 
@@ -236,6 +257,9 @@ def check_front_matter(content):
 
 FENCE = re.compile(r"^( *)(```|~~~).*?^\1\2[ \t]*$", re.M | re.S)
 CODE_SPAN = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)", re.S)
+
+
+HASH_LINE = re.compile(r"^#(?=[^#\s!])", re.M)
 
 
 def outside_code(text, f):

@@ -21,6 +21,7 @@ Each result on this page comes from a Mallard run compared with an exact solutio
 | [Oblique shock](#oblique-shock) | shock angle, pressure ratio | 42.83°, 1.4985 (TENO-E) | 42.82°, 1.4984 (theory) | <span class="mallard-nowrap">0.4.0</span> |
 | [RHLL on the Mach 3 sphere](#mach-3-sphere-rhll) (3D) | shock on the axis / stagnation pressure, MUSCL, 796k tetrahedra | −0.6151 / 11.93 (rotated flux alone: bulge to −0.624 / 10.6) | HLL: −0.6149 / 11.86 | <span class="mallard-nowrap">20239fc (in 0.8.0)</span> |
 | [Viscous exact solutions](#viscous-exact-solutions) | Stokes' first problem: order of accuracy, largest error at 128 rows | second order, 0.0099% of U (quads); order 1.9–2.0, 0.0093% of U (triangles) | exact solution | <span class="mallard-nowrap">0.3.0</span> |
+| [Vortex ring instability](#vortex-ring-instability) (3D) | fastest azimuthal mode; its growth rate σ 2πR²/Γ, 192³ (144³: same mode, rate 15–20% lower, not grid-converged) | n = 11; 0.909 | elliptic instability theory: n = 10.6; 0.877 (viscous), 0.929 (inviscid) | <span class="mallard-nowrap">1843395 (after 0.10.0)</span> |
 | [CJ detonation](#detonation) (reacting) | front speed; induction length; peak pressure, at 10 / 20 / 40 cells per induction length | +0.11 / +0.01 / 0.00%; −4.5 / −1.8 / +2.7%; 174.8 / 175.2 / 174.7 kPa | D<sub>CJ</sub> 1616.9 m/s; ZND 1.525 mm; von Neumann 174.7 kPa | <span class="mallard-nowrap">0.4.0</span> |
 | [SIMPLER splitting](#simpler) (reacting) | detonation induction length vs ZND at CFL 1.0, 10 cells; Strang / SIMPLER | −25.5 / −0.9% | ZND 1.525 mm | <span class="mallard-nowrap">beb3c3f (in 0.8.0)</span> |
 
@@ -45,7 +46,7 @@ Each result on this page comes from a Mallard run compared with an exact solutio
 | [Cellular detonation](#cellular-detonation) (reacting, 2D) | front speed | 1617.0 m/s | D<sub>CJ</sub> 1616.9 m/s | <span class="mallard-nowrap">dev. 0.3.0–0.4.0</span> |
 | [Cellular detonation in 3D](#cellular-detonation-3d) (reacting) | front speed over 17 cm | 1620.6 m/s | D<sub>CJ</sub> 1617 m/s | <span class="mallard-nowrap">dev. 0.5.0–0.6.0</span> |
 | [Stratified autoignition](#autoignition) (reacting, 2D) | heat release peak time, T′ = 3.75 / 7.5 / 15 / 30 K | 0.993 / 0.986 / 0.952 / 0.822 τ<sub>0</sub> | trend of Chen et al., Hawkes et al. (2006) (qualitative) | <span class="mallard-nowrap">dev. 0.5.0–0.6.0</span> |
-| [Laminar reacting mixing layer](#reacting-mixing-layer) (reacting, 2D) | lift-off length, 200 × 60 / 100 × 30 / 50 × 15 µm cells | −6.9 / −2.6 / −0.5% | steady boundary-layer equations (Cantera): 15.26 mm | <span class="mallard-nowrap">7aded73 (after 0.10.0)</span> |
+| [Laminar reacting mixing layer](#reacting-mixing-layer) (reacting, 2D) | lift-off length, 200 × 60 / 100 × 30 / 50 × 15 µm cells | −6.1 / −2.2 / +0.6% | steady boundary-layer equations (Cantera): 15.26 mm | <span class="mallard-nowrap">d57440e (after 0.10.0)</span> |
 | [LES, channel flow, Re<sub>τ</sub> = 395 / 590](#les-channel) (3D) | Re<sub>τ</sub>, Sigma with Scotti's width (64³ / 96³) | +0.7% / +1.6% | 392.2 / 587.2 (Moser, Kim & Mansour 1999) | <span class="mallard-nowrap">dev. ~0.6.0–0.7.0</span> |
 | [Wall-modeled LES, channels](#les-wall-model) (3D) | C<sub>f</sub>, Re<sub>τ</sub> = 1995 / 5186, 12 cells per half-height, GFM; B<sub>q</sub>, T<sub>c</sub>/T<sub>w</sub>, M<sub>b</sub> = 1.7 / 3.0 | +2.1 / +1.5%; +1.3 / +0.5%, +0.2 / +0.7% | Lee & Moser (2015); Trettel & Larsson (2016) | <span class="mallard-nowrap">7646ddb (after 0.8.0)</span> |
 | [LES, thickened flame](#les-tfles) (reacting) | consumption speed at F = 7.9 / 31.6 | −0.2% / −0.2% | Cantera s<sub>L</sub> = 2.3324 m/s | <span class="mallard-nowrap">dev. 0.6.0–0.7.0</span> |
@@ -352,6 +353,32 @@ On quadrilaterals the linear Couette and conduction profiles are reproduced to r
 | 128 | 9.94 × 10<sup>−5</sup> | 2.00 | 9.27 × 10<sup>−5</sup> | 1.92 |
 
 The viscous terms converge at second order on quadrilaterals and at 1.9 to 2.0 on these right triangles (0.0093% of U at 128 rows). With Mallard 0.2.0, on strips only 4 cells wide, the triangle error stalled near 0.4% of U. That came from the transmissive ends of the strip, not from the interior scheme: the viscous fluxes on triangles next to transmissive boundaries, which Mallard 0.3.0 makes second-order, and a one-sided gradient at those ends, which dominates when the strip narrows with refinement. The strip now keeps a fixed width of 0.25.
+
+#### Vortex ring instability (3D) {#vortex-ring-instability}
+
+Development code after 0.10.0 (version string 0.10.0): [`1843395`](https://github.com/MatthewBonanni/mallard/commit/1843395), [#1246](https://github.com/MatthewBonanni/mallard/pull/1246)
+{ .mallard-provenance }
+
+A thin vortex ring is unstable to azimuthal waves (Widnall & Tsai 1977): the strain each part of the ring induces on the rest excites the elliptic instability of its core, and a wave of n lobes grows around the ring. The [`vortex_ring_3d`](docs/examples.md#vortex-ring-3d) example starts a Gaussian ring of core radius a = 0.2 R at Re = Γ/2πν = 5000 and swirl Mach 0.3 in a periodic box 4.8 R wide, from an axisymmetric table in equilibrium (`vortex_ring.py table`) read in 3D through [`[[initialize.data]]`](docs/guide/initialization.md) with `at`, which displaces the ring by 3 × 10<sup>−4</sup> R in every azimuthal mode n = 1–24.
+
+- **Reference:** the elliptic instability of a curved Gaussian vortex (Blanco-Rodríguez & Le Dizès 2016, with its corrigendum, and the most unstable wavenumber k a = 2.33 of Hattori et al. 2019) at the core radius measured in the run: n = 2.33 R/a = 10.6, and σ 2πR²/Γ = 0.877 with viscous damping, 0.929 inviscid.
+- **Mallard run:** fifth-order TENO-E, HLLC and SSPRK3 on 192³ hexahedra (a/8, 7.1 million cells), to t = 95.7 (t Γ/2πR² = 9), and the same on 144³ (a/6, `coarse.toml`). `vortex_ring.py modes` takes the amplitude of every azimuthal mode of the vorticity in the core from the restarts, and `compare` fits their exponential growth.
+- **Cost:** 192³: 17,037 steps, 4.2 hours on 120 CPU threads (8 MPI ranks × 15 OpenMP threads). 144³: 12,633 steps, 2.5 hours on 64 threads.
+
+<figure class="mallard-figure" markdown>
+![Vorticity magnitude in the plane of a vortex ring as an azimuthal wave of 11 lobes grows and breaks down, the growth of modes 9 to 13, and the growth rate of every mode against the theory of the elliptic instability](docs/images/guide/vortex_ring_3d-light.svg#only-light){ loading=lazy }
+![Vorticity magnitude in the plane of a vortex ring as an azimuthal wave of 11 lobes grows and breaks down, the growth of modes 9 to 13, and the growth rate of every mode against the theory of the elliptic instability](docs/images/guide/vortex_ring_3d-dark.svg#only-dark){ loading=lazy }
+<figcaption>192³. Top: |ω| in the ring's plane as the seeded perturbation grows into a wave of 11 lobes and breaks down. Bottom left: the vorticity of modes 9 to 13 in the core, with their exponential fits over t = 30–70 (t Γ/2πR² = 2.8–6.6); the dashed line has the theory's growth rate. Bottom right: the fitted growth rate of every mode against the theory.</figcaption>
+</figure>
+
+| Fit window, t | 144³: fastest mode, σ 2πR²/Γ | 192³: fastest mode, σ 2πR²/Γ | 192³ over the viscous theory |
+|---|---:|---:|---:|
+| 20–35 | n = 11, 0.875 | n = 11, 1.019 | 1.14 |
+| 20–50 | n = 11, 0.808 | n = 11, 0.937 | 1.06 |
+| 25–60 | n = 11, 0.760 | n = 11, 0.918 | 1.04 |
+| 30–70 (default) | n = 10, 0.773 | n = 11, 0.909 | 1.04 |
+
+The mode number is converged: n = 11 grows fastest on both meshes in every window, against 10.6–11.0 from the theory at the core radius of each window (the coarse mesh's thicker core gives 10.1 in the last window, where its fastest mode is 10). The growth rate is not: on 192³ it is 4% above the viscous theory, between the viscous and inviscid values, but 192³ is 15–20% above 144³ in every window, and the 144³ rate falls as the window moves later, as the coarser mesh's numerical dissipation thickens the core (a = 0.237 R on 144³ against 0.225 R on 192³ at t = 63.8).
 
 ### Reacting flow {#reacting-flow-verification}
 
@@ -837,7 +864,7 @@ Over t = 96–204 µs (17 cm of travel), the front runs at 1620.6 m/s over the s
 Development code just before the 0.4.0 release (version string 0.3.0, run 3 October 2026, the branch of [#131](https://github.com/MatthewBonanni/mallard/pull/131); commit not recorded), released in 0.5.0
 { .mallard-provenance }
 
-A lean H<sub>2</sub>/air flame, φ = 0.4, 700 K, 1 atm, in a periodic channel 7.8 mm wide and 12.2 mm long on 36 µm cells (72,576), started from the same wrinkled planar flame with mixture-averaged transport and with unity Lewis numbers (the [`flame_2d`](docs/examples.md#flame-2d) example; 82 and 67 minutes on one A100). On the same mesh, the planar flame runs at 3.3446 m/s (mixture-averaged) and 3.1093 m/s (unity Lewis), against Cantera's 3.346 and 3.129 m/s (−0.04% and −0.6%).
+A lean H<sub>2</sub>/air flame, φ = 0.4, 700 K, 1 atm, in a periodic channel 7.8 mm wide and 12.2 mm long on 36 µm cells (72,576), started from the same wrinkled planar flame with mixture-averaged transport and with unity Lewis numbers (the [`flame_2d`](docs/examples.md#flame-2d) example; 82 and 67 minutes on one A100). On the same mesh, the planar flame runs at 3.3446 m/s (mixture-averaged) and 3.1093 m/s (unity Lewis), against Cantera's grid-converged 3.3374 and 3.1160 m/s (+0.22% and −0.22%). Under refinement both converge to Cantera's: the unity-Lewis error is −0.51%, −0.44%, −0.17%, −0.09% and −0.05% on 24, 18, 12, 9 and 6 µm cells, so its close agreement on 36 µm cells is a cancellation of coarse-mesh errors, and the mixture-averaged flame's error stays within 0.12% from 24 µm down and settles at −0.04% to −0.07% from 12 µm down, inside the 0.06% spread of the measured speed.
 
 <figure class="mallard-figure" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/flame_2d_poster.jpg" aria-label="Temperature over the adiabatic flame temperature of the lean hydrogen flame with both transport models, and their consumption speeds"><source src="../media/flame_2d.mp4" type="video/mp4"></video>
@@ -897,29 +924,29 @@ As the papers describe, larger fluctuations ignite earlier and burn longer, and 
 
 #### Laminar reacting mixing layer {#reacting-mixing-layer}
 
-Development code after 0.10.0 (version string 0.10.0): the solver of [`7aded73`](https://github.com/MatthewBonanni/mallard/commit/7aded73) with the scripts of [#476](https://github.com/MatthewBonanni/mallard/pull/476)
+Development code after 0.10.0 (version string 0.10.0): the solver of [`d57440e`](https://github.com/MatthewBonanni/mallard/commit/d57440e) with the scripts of [#1180](https://github.com/MatthewBonanni/mallard/pull/1180)
 { .mallard-provenance }
 
 A spatially developing planar mixing layer, V11 of the [design notes](docs/design/chemistry.md), in the [`reacting_mixing_layer`](docs/examples.md#reacting-mixing-layer) example. H<sub>2</sub>/N<sub>2</sub> (1:1 by volume) at 300 K and 50 m/s meets air at 1150 K and 100 m/s, both at 1 atm, at the trailing edge of a splitter plate of zero thickness. The hot air autoignites the mixture forming in the layer some 15 mm downstream, and a lifted diffusion flame trails behind, held by autoignition rather than by propagation.
 
 - **Reference:** the steady boundary-layer equations with the same mechanism (`h2o2.yaml`) and Cantera's mixture-averaged transport, marched in x from the plate in von Mises form on a similarity grid of 401 points across the layer (its lift-off length moves by 0.005 mm from 401 to 801 points).
-- **Mallard run:** 30 mm downstream of the plate, two `inlet_state` halves at x = 0 and `outlet_pressure` elsewhere, started from the reference and run for two flow-throughs of the slower stream (1.2 ms). Mixture-averaged transport, MUSCL, HLLC, SSPRK3 at CFL 0.8.
+- **Mallard run:** 30 mm downstream of the plate, two `inlet_state` halves at x = 0 and characteristic (`nscbc`) `outlet_pressure` conditions on the outlet, bottom and top, behind a 10 mm buffer of cells growing by 10% per cell before the outlet; started from the reference and run for two flow-throughs of the slower stream (1.2 ms). Mixture-averaged transport, MUSCL, HLLC, SSPRK3 at CFL 0.8. With reflecting boundaries, the start-up sound kept re-seeding Kelvin–Helmholtz roll-up of this convectively unstable layer at 20–30 mm, and on the finest mesh waves reaching an outlet without a buffer made sound that returned to the plate; with characteristic outlets and the buffer the layer is steady.
 - **Meshes:** quadrilaterals of 200 × 60, 100 × 30 and 50 × 15 µm (along x × across the layer), growing by 8% per cell outside it.
-- **Measures:** the lift-off length x<sub>OH</sub>, where the peak Y<sub>OH</sub> across the layer first reaches 2 × 10<sup>−3</sup>, from the per-snapshot peaks averaged over the last 0.4 ms.
+- **Measures:** the lift-off length x<sub>OH</sub>, where the peak Y<sub>OH</sub> across the layer first reaches 2 × 10<sup>−3</sup>, and x<sub>T</sub>, where the peak temperature first exceeds the air's by 250 K, from the per-snapshot peaks averaged over the last 0.4 ms.
 
 <figure class="mallard-figure" markdown>
-![Peak temperature and OH mass fraction along the mixing layer on three meshes against the boundary-layer reference, and temperature and OH across the layer at 20 mm](validation/mixing_layer.png){ loading=lazy width=2836 height=928 }
+![Peak temperature and OH mass fraction along the mixing layer on three meshes against the boundary-layer reference, and temperature and OH across the layer at 20 mm](validation/mixing_layer.png){ loading=lazy width=2847 height=943 }
 <figcaption>Left and middle: peak temperature and Y<sub>OH</sub> across the layer, along x. Right: temperature (solid) and Y<sub>OH</sub> (dashed) across the layer at x = 20 mm on the finest mesh, aligned at the stoichiometric mixture fraction.</figcaption>
 </figure>
 
 | Cells | Count | Cost on one A100 | x<sub>OH</sub> | error | peak T at 20 / 30 mm |
 |---|---:|---:|---:|---:|---:|
 | reference | | | 15.26 mm | | 1782 / 2072 K |
-| 200 × 60 µm | 20,700 | 2.3 min | 14.20 mm | −6.9% | 1848 / 2071 K |
-| 100 × 30 µm | 69,300 | 10 min | 14.86 mm | −2.6% | 1822 / 2042 K |
-| 50 × 15 µm | 246,600 | 87 min | 15.18 mm | −0.5% | 1809 / 2022 K |
+| 200 × 60 µm | 23,352 | 2.3 min | 14.33 mm | −6.1% | 1841 / 2070 K |
+| 100 × 30 µm | 75,168 | 12 min | 14.93 mm | −2.2% | 1805 / 2062 K |
+| 50 × 15 µm | 260,603 | 89 min | 15.36 mm | +0.6% | 1770 / 2058 K |
 
-The lift-off length converges to the reference's at close to second order, mostly through the refinement across the layer. Before ignition the peak Y<sub>OH</sub> grows exponentially along x as in the reference. Downstream of the flame base the layer is not steady: Kelvin–Helmholtz waves of a few m/s wrinkle the flame beyond about 18 mm and grow under refinement, so the time-averaged peak temperature at 25–30 mm falls about 50 K (2.4%) below the steady reference on the finest mesh. A quieter setup is tracked in [#1051](https://github.com/MatthewBonanni/mallard/issues/1051).
+The lift-off length converges to the reference's, to within 0.6% (x<sub>OH</sub>) and 0.5% (x<sub>T</sub>) on the finest mesh. The layer stays steady downstream of the flame base, and its profiles across the layer overlay the reference's: on the finest mesh the peak temperature at 25 and 30 mm is 13–14 K below the reference.
 
 ### Large-eddy simulation {#les}
 
@@ -1214,6 +1241,7 @@ The cold flow of the Volvo bluff-body combustor (Sjunnesson et al.) in the `volv
 The sources of the reference data and test cases on this page. The sources of the numerical methods themselves, with where Mallard uses each, are on the [References](docs/references.md) page.
 
 - F. S. Billig, Shock-wave shapes around spherical- and cylindrical-nosed bodies, *J. Spacecraft Rockets* 4, 822–823 (1967). [doi:10.2514/3.28969](https://doi.org/10.2514/3.28969)
+- F. J. Blanco-Rodríguez and S. Le Dizès, Elliptic instability of a curved Batchelor vortex, *J. Fluid Mech.* 804, 224–247 (2016), and its corrigendum (2017, [hal-01430558](https://hal.science/hal-01430558)). [doi:10.1017/jfm.2016.533](https://doi.org/10.1017/jfm.2016.533)
 - M. E. Brachet, D. I. Meiron, S. A. Orszag, B. G. Nickel, R. H. Morf and U. Frisch, Small-scale structure of the Taylor–Green vortex, *J. Fluid Mech.* 130, 411–452 (1983).
 - F. Charlette, C. Meneveau and D. Veynante, A power-law flame wrinkling model for LES of premixed turbulent combustion. Part I: non-dynamic formulation and initial tests, *Combust. Flame* 131, 159–180 (2002). [doi:10.1016/S0010-2180(02)00400-5](https://doi.org/10.1016/S0010-2180%2802%2900400-5)
 - J. H. Chen, E. R. Hawkes, R. Sankaran, S. D. Mason and H. G. Im, Direct numerical simulation of ignition front propagation in a constant volume with temperature inhomogeneities: I. Fundamental analysis and diagnostics, *Combust. Flame* 145, 128–144 (2006). [doi:10.1016/j.combustflame.2005.09.017](https://doi.org/10.1016/j.combustflame.2005.09.017)
@@ -1227,6 +1255,7 @@ The sources of the reference data and test cases on this page. The sources of th
 - D. G. Goodwin, R. L. Speth, H. K. Moffat and B. W. Weber, Cantera: an object-oriented software toolkit for chemical kinetics, thermodynamics, and transport processes, version 3.2.0, [cantera.org](https://www.cantera.org).
 - K. P. Griffin, L. Fu and P. Moin, Near-wall model for compressible turbulent boundary layers based on an inverse velocity transformation, *J. Fluid Mech.* 970, A36 (2023). [doi:10.1017/jfm.2023.627](https://doi.org/10.1017/jfm.2023.627)
 - J.-F. Haas and B. Sturtevant, Interaction of weak shock waves with cylindrical and spherical gas inhomogeneities, *J. Fluid Mech.* 181, 41–76 (1987). [doi:10.1017/S0022112087002003](https://doi.org/10.1017/S0022112087002003)
+- Y. Hattori, F. J. Blanco-Rodríguez and S. Le Dizès, Numerical stability analysis of a vortex ring with swirl, *J. Fluid Mech.* 878, 5–36 (2019). [doi:10.1017/jfm.2019.621](https://doi.org/10.1017/jfm.2019.621)
 - E. R. Hawkes, R. Sankaran, P. P. Pébay and J. H. Chen, Direct numerical simulation of ignition front propagation in a constant volume with temperature inhomogeneities: II. Parametric study, *Combust. Flame* 145, 145–159 (2006). [doi:10.1016/j.combustflame.2005.09.018](https://doi.org/10.1016/j.combustflame.2005.09.018)
 - E. Johnsen, J. Larsson, A. V. Bhagatwala, W. H. Cabot, P. Moin, B. J. Olson, P. S. Rawat, S. K. Shankar, B. Sjögreen, H. C. Yee, X. Zhong and S. K. Lele, Assessment of high-resolution methods for numerical simulations of compressible turbulence with shock waves, *J. Comput. Phys.* 229, 1213–1237 (2010). [doi:10.1016/j.jcp.2009.10.028](https://doi.org/10.1016/j.jcp.2009.10.028)
 - T. A. Johnson and V. C. Patel, Flow past a sphere up to a Reynolds number of 300, *J. Fluid Mech.* 378, 19–70 (1999). [doi:10.1017/S0022112098003206](https://doi.org/10.1017/S0022112098003206)
@@ -1261,6 +1290,7 @@ The sources of the reference data and test cases on this page. The sources of th
 - A. Trettel and J. Larsson, Mean velocity scaling for compressible wall turbulence with heat transfer, *Phys. Fluids* 28, 026102 (2016). [doi:10.1063/1.4942022](https://doi.org/10.1063/1.4942022)
 - N. Tsuboi, S. Katoh and A. K. Hayashi, Three-dimensional numerical simulation for hydrogen/air detonation: rectangular and diagonal structures, *Proc. Combust. Inst.* 29, 2783–2788 (2002). [doi:10.1016/S1540-7489(02)80339-X](https://doi.org/10.1016/S1540-7489(02)80339-X)
 - D. N. Williams, L. Bauwens and E. S. Oran, Detailed structure and propagation of three-dimensional detonations, *Proc. Combust. Inst.* 26, 2991–2998 (1996). [doi:10.1016/S0082-0784(96)80142-1](https://doi.org/10.1016/S0082-0784(96)80142-1)
+- S. E. Widnall and C.-Y. Tsai, The instability of the thin vortex ring of constant vorticity, *Phil. Trans. R. Soc. Lond. A* 287, 273–305 (1977). [doi:10.1098/rsta.1977.0146](https://doi.org/10.1098/rsta.1977.0146)
 - C. H. K. Williamson, Vortex dynamics in the cylinder wake, *Annu. Rev. Fluid Mech.* 28, 477–539 (1996).
 - H. Wu, P. C. Ma and M. Ihme, the SIMPLER balanced splitting, *Comput. Phys. Commun.* (2019). [doi:10.1016/j.cpc.2019.04.016](https://doi.org/10.1016/j.cpc.2019.04.016)
 - G. Zhou, K. Xu and F. Liu, Grid-converged solution and analysis of the unsteady viscous flow in a two-dimensional shock tube, *Phys. Fluids* 30, 016102 (2018), [doi:10.1063/1.4998300](https://doi.org/10.1063/1.4998300); [arXiv:1705.09062](https://arxiv.org/abs/1705.09062).

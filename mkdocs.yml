@@ -44,6 +44,8 @@ theme:
     repo: fontawesome/brands/github
 
 extra_css:
+  # Written by hooks/tokens.py from design/tokens.json
+  - assets/tokens.css
   - assets/extra.css
 
 extra_javascript:
@@ -61,13 +63,13 @@ extra_javascript:
     defer: true
   - path: assets/builder.js
     type: module
-  # Math (pymdownx.arithmatex): the configuration first, then MathJax itself
-  - assets/mathjax.js
+  # Math (pymdownx.arithmatex): the configuration, which loads MathJax only on pages with math.
   # Served from the site: build.sh puts MathJax 3.2.2 (npm, pinned hash) in out/assets/mathjax
-  - assets/mathjax/tex-mml-chtml.js
+  - assets/mathjax.js
 
 # Draws docs/dashboard.md from data/performance.json
 hooks:
+  - hooks/tokens.py
   - hooks/performance.py
   - hooks/content.py
 
@@ -128,7 +130,9 @@ nav:
       - Geometry: docs/guide/geometry.md
       - Physics: docs/guide/physics.md
       - Thermochemistry: docs/guide/thermochemistry.md
+      - Tabulated chemistry: docs/guide/flamelet.md
       - Large-eddy simulation: docs/guide/les.md
+      - Particles: docs/guide/particles.md
       - Initialization and restarts: docs/guide/initialization.md
       - Boundary conditions: docs/guide/boundary_conditions.md
       - Sources and sponges: docs/guide/sources.md
@@ -140,6 +144,8 @@ nav:
       - Running and controlling jobs: docs/guide/running.md
       - Running in parallel: docs/guide/parallel.md
       - Performance: docs/guide/performance.md
+      - Python: docs/guide/python.md
+      - C++ API: docs/guide/cpp_api.md
   - Input builder: docs/builder.md
   - Examples: docs/examples.md
   - Gallery: gallery.md
@@ -152,10 +158,12 @@ nav:
           - THEORY
       - Numerical studies: docs/numerics/overview.md
       - TENO-E details: docs/numerics/teno_e.md
+      - Particle numerics: docs/numerics/particles.md
       - "What's original in Mallard": docs/numerics/originality.md
   - Reference:
       - Input reference: docs/input.md
       - Command line: docs/guide/cli.md
+      - Python API: docs/guide/python_api.md
       - Feature matrix: docs/guide/features.md
       - Supported platforms: docs/guide/support.md
       - Tools: docs/tools.md
