@@ -20,8 +20,8 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
     ---
 
-    - Triangles and quadrilaterals in 2D; tetrahedra, hexahedra, prisms, pyramids and mixed meshes in 3D
-    - Reads Gmsh, CGNS, Fluent, OpenFOAM and HDF5 meshes, or generates boxes and annuli
+    - Triangles and quadrilaterals in 2D; tetrahedra, hexahedra, prisms, pyramids, and mixed meshes in 3D
+    - Reads Gmsh, CGNS, Fluent, OpenFOAM, and HDF5 meshes, or generates boxes and annuli
     - Translational and rotational periodicity, axisymmetry
     - Curved high-order boundaries
 
@@ -33,7 +33,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
     - [TENO-E](https://doi.org/10.1007/s10915-025-02918-w) reconstruction, orders 3–6, every cell type
     - High order by default: on smooth flow, the same accuracy as second order for a fraction of the cost ([measured](docs/guide/numerics.md#why-high-order))
-    - Rusanov, HLL, HLLC, Roe and RHLL Riemann solvers, with a low-Mach correction
+    - Rusanov, HLL, HLLC, Roe, and RHLL Riemann solvers, with a low-Mach correction
     - Explicit Runge–Kutta with a fixed CFL number or error-controlled steps
 
     [Numerics guide](docs/guide/numerics.md) · [Numerical methods](docs/numerics/overview.md) · [What's original in Mallard](docs/numerics/originality.md)
@@ -57,7 +57,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
     ---
 
-    - Sigma, WALE, Vreman and Smagorinsky models, with a kinetic-energy-preserving hybrid flux
+    - Sigma, WALE, Vreman, and Smagorinsky models, with a kinetic-energy-preserving hybrid flux
     - Thickened flames with dynamic efficiency, synthetic turbulent inflow
     - Wall models: Griffin–Fu–Moin (compressible) and equilibrium ODE
 
@@ -68,14 +68,14 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
     ---
 
     - Tracers follow the high-order reconstructed velocity, at the scheme's order in space and the integrator's in time
-    - Solid particles: Stokes, Schiller–Naumann and Singh et al. (compressible, rarefied) drag; gravity, pressure-gradient, added-mass and Saffman lift forces; Ranz–Marshall heat transfer
+    - Solid particles: Stokes, Schiller–Naumann, and Singh et al. (compressible, rarefied) drag; gravity, pressure-gradient, added-mass, and Saffman lift forces; Ranz–Marshall heat transfer
     - Stiff particles integrated exponentially, so they never limit the time step
     - Wall bounces with restitution, located within the step; deposition on sticking walls
     - Path quantities (time integrals, extrema, first-arrival times, turns about an axis) and particle probes over regions
     - [Two-way coupling](docs/guide/particles.md#two-way-coupling) that conserves momentum and energy to round-off, with sources spread over a physical width and dispersed-phase fields
-    - [Injectors](docs/guide/particles.md#injectors) at points, boundary zones and regions, with Rosin–Rammler, log-normal or tabulated sizes; the same particles on any rank count
-    - [Evaporating droplets](docs/guide/particles.md#evaporating-droplets) in gas mixtures: d²-law or Abramzon–Sirignano, film properties from the mechanism, boiling; vapor sources conserve mass, species, momentum and energy
-    - [Named liquids](docs/guide/particles.md#named-liquids) (water, alkanes, alcohols, ammonia and more) with saturated-liquid properties tabulated from CoolProp
+    - [Injectors](docs/guide/particles.md#injectors) at points, boundary zones, and regions, with Rosin–Rammler, log-normal or tabulated sizes; the same particles on any rank count
+    - [Evaporating droplets](docs/guide/particles.md#evaporating-droplets) in gas mixtures: d²-law or Abramzon–Sirignano, film properties from the mechanism, and boiling; vapor sources conserve mass, species, momentum, and energy
+    - [Named liquids](docs/guide/particles.md#named-liquids) (water, alkanes, alcohols, ammonia, and more) with saturated-liquid properties tabulated from CoolProp
     - Runs on GPUs and MPI, bitwise identical on any rank count and across restarts
 
     [Particles](docs/guide/particles.md) · [Theory](docs/theory/particles.md)
@@ -84,8 +84,8 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
     ---
 
-    - Walls, inlets, outlets, far field and symmetry, combined with NSCBC, averaging, turbulence or wall models
-    - Any value can be a number or an expression of x, y, z and t
+    - Walls, inlets, outlets, far field, and symmetry, combined with NSCBC, averaging, turbulence, or wall models
+    - Any value can be a number or an expression of x, y, z, and t
     - Profiles in boundary coordinates (wall distance, position along the boundary, radius, angle), as expressions or from tables and point clouds
 
     [Boundary conditions](docs/guide/boundary_conditions.md) · [Sponges](docs/guide/sources.md#sponge-layers)
@@ -95,7 +95,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
     ---
 
     - CPUs (OpenMP, threads) and NVIDIA and AMD GPUs, in single or double precision
-    - MPI with GPU-aware or NCCL halo exchange overlapped with computation; multi-jagged, Hilbert-curve or graph partitioning
+    - MPI with GPU-aware or NCCL halo exchange overlapped with computation; multi-jagged, Hilbert-curve, or graph partitioning
     - [Weak scaling](docs/guide/parallel.md#scaling-3d-taylor-green) on A100s (3D TENO-E): 99.4–100% on one node, 97.9% on 7 + 7 GPUs across two nodes
     - [Structured fast path](docs/guide/performance.md#structured-fast-path): Mallard finds the structured blocks of any mesh and reads their stencils by index, sharing TENO tables by stencil shape (1.05 kB instead of 32.0 kB per TENO5 hexahedron); walls and irregular cells stay unstructured
     - The whole time step runs as one CUDA graph
@@ -107,29 +107,29 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
     ---
 
-    - TOML input with units (`p = "1 atm"`); errors name the key, the line and the fix
+    - TOML input with units (`p = "1 atm"`); errors name the key, the line, and the fix
     - Initial states from expressions, layered regions, tables, or divergence-free synthetic turbulence with a prescribed spectrum
     - Command-line tools:
-        - `mallard check`: pre-run checks, mesh-quality and stencil fields for ParaView; `--view` draws the domain, boundaries and regions
+        - `mallard check`: pre-run checks, mesh-quality and stencil fields for ParaView; `--view` draws the domain, boundaries, and regions
         - `mallard ctl`: steer a running job
         - `mallard diff`: compare two solutions
         - `mallard info`: inspect any output file
         - `mallard input resolve`: every key with the value the run will use, without reading the mesh
         - `mallard new`: case templates
         - `mallard pack`: one archive that reproduces a run, with a SHA-256 manifest and `--verify`
-        - `mallard post average`: means, RMS, Reynolds and Favre covariances, plane averages, PDFs, conditional statistics
-        - `mallard post convergence`: observed order, Richardson extrapolation and grid convergence index across resolutions
+        - `mallard post average`: means, RMS, Reynolds and Favre covariances, plane averages, PDFs, and conditional statistics
+        - `mallard post convergence`: observed order, Richardson extrapolation, and grid convergence index across resolutions
         - `mallard post derive`: derived fields
         - `mallard post extract`: probes and region integrals from existing output
-        - `mallard post flame`: premixed flame position, thermal thickness, consumption and displacement speeds
-        - Tab completion for bash, zsh and fish
-    - [Triggers](docs/guide/running.md#triggers) on time, probes, forces, and integrals or reductions over regions (`max(T, "domain") > 2500`) stop the run, write output, start or stop statistics, log or change a setting; steps land exactly on the tested times
-    - A self-contained `report.html` for every run: outcome, configuration, health, monitor plots, cost and output
+        - `mallard post flame`: premixed flame position, thermal thickness, and consumption and displacement speeds
+        - Tab completion for bash, zsh, and fish
+    - [Triggers](docs/guide/running.md#triggers) on time, probes, forces, and integrals or reductions over regions (`max(T, "domain") > 2500`) stop the run, write output, start or stop statistics, log, or change a setting; steps land exactly on the tested times
+    - A self-contained `report.html` for every run: outcome, configuration, health, monitor plots, cost, and output
     - On divergence, a report of where and when it happened, the likely causes ranked with evidence, and what to try
     - VTKHDF output for ParaView
-    - Derived fields, in the run or afterward: Mach number, stagnation state, entropy, Q-criterion, λ<sub>2</sub>, enstrophy, helicity, numerical schlieren, pressure coefficient; for flames, mixture fraction, progress variable, flame index and scalar dissipation
-    - [High-order view](docs/guide/output.md#high-order-view): snapshots, boundary zones, cut planes and region surfaces written as VTK Lagrange cells of the reconstruction polynomials, so ParaView draws the solution inside each cell
-    - Probes on points, curves, surfaces, boundaries and regions
+    - Derived fields, in the run or afterward: Mach number, stagnation state, entropy, Q-criterion, λ<sub>2</sub>, enstrophy, helicity, numerical schlieren, and pressure coefficient; for flames, mixture fraction, progress variable, flame index, and scalar dissipation
+    - [High-order view](docs/guide/output.md#high-order-view): snapshots, boundary zones, cut planes, and region surfaces written as VTK Lagrange cells of the reconstruction polynomials, so ParaView draws the solution inside each cell
+    - Probes on points, curves, surfaces, boundaries, and regions
     - Statistics, spectra, phase averages, PDFs, and statistics conditioned on mixture fraction or progress variable
     - Initial-transient detection (MSER-5) and batch-means confidence intervals start statistics automatically and stop the run at convergence
     - C++ API: step a case from your own program with the same results as `mallard -i`; CMake package (`find_package(Mallard)`)
@@ -141,7 +141,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
     ---
 
-    - 40 examples compared with exact solutions, other codes, DNS and experiments
+    - 40 examples compared with exact solutions, other codes, DNS, and experiments
     - More than 1,600 tests and a verification manual of measured convergence orders
     - CPU and GPU CI before every merge; a performance dashboard
     - Every method cited
@@ -155,7 +155,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
 ## Verified and validated
 
-Each number below is a Mallard result compared with an exact solution, theory, another code or DNS. The [verification and validation page](validation.md) has the setups, figures, error tables and comparisons with experiments.
+Each number below is a Mallard result compared with an exact solution, theory, another code, or DNS. The [verification and validation page](validation.md) has the setups, figures, error tables, and comparisons with experiments.
 
 <div class="mallard-stats" markdown>
 
@@ -169,7 +169,7 @@ Each number below is a Mallard result compared with an exact solution, theory, a
 
 -   __St 0.165, C<sub>D</sub> 1.37, C<sub>L</sub>′ 0.33__
 
-    cylinder wake at Re = 100; reference computations give 0.164–0.165, 1.33–1.35 and 0.33–0.34 ([cylinder](validation.md#cylinder-at-re-100))
+    cylinder wake at Re = 100; reference computations give 0.164–0.165, 1.33–1.35, and 0.33–0.34 ([cylinder](validation.md#cylinder-at-re-100))
 
 -   __0.7% RMS__
 
@@ -185,7 +185,7 @@ Each number below is a Mallard result compared with an exact solution, theory, a
 
 </div>
 
-On every change, the test suite checks the Riemann solvers against an exact solver, design order on triangles and quadrilaterals, conservation, symmetry, free-stream preservation, shock tubes, an oblique shock and exact viscous solutions.
+On every change, the test suite checks the Riemann solvers against an exact solver, design order on triangles and quadrilaterals, conservation, symmetry, free-stream preservation, shock tubes, an oblique shock, and exact viscous solutions.
 
 ## Quick start
 
@@ -199,9 +199,9 @@ cd examples/sod && ../../build/src/mallard -i input.toml
 
 This builds Mallard for CPUs and runs the Sod shock tube in about a second.
 
-To skip the build, use a container (`ghcr.io/matthewbonanni/mallard`, or `:cuda` for NVIDIA GPUs; Docker, Apptainer or Kubernetes), a [portable Linux binary](docs/installation.md#portable-binaries) (CPU only, from 0.11.0, with MPICH or Open MPI) or [Spack](https://spack.io). [Installation](docs/installation.md) covers these, GPU and MPI builds, every CMake option and the [supported platforms](docs/installation.md#supported-platforms).
+To skip the build, use a container (`ghcr.io/matthewbonanni/mallard`, or `:cuda` for NVIDIA GPUs; Docker, Apptainer, or Kubernetes), a [portable Linux binary](docs/installation.md#portable-binaries) (CPU only, from 0.11.0, with MPICH or Open MPI), or [Spack](https://spack.io). [Installation](docs/installation.md) covers these, GPU and MPI builds, every CMake option, and the [supported platforms](docs/installation.md#supported-platforms).
 
-`mallard list templates` lists ready-to-run cases; `mallard new cylinder` creates one with its mesh, run and plot scripts. `mallard check input.toml` checks a case before a long run, and `mallard ctl <run-dir> status|stop` steers it while it runs. [First simulation](docs/tutorials/first_simulation.md) walks through the input, the output and the comparison with the exact solution; the [tutorials](docs/tutorials/index.md) continue from there.
+`mallard list templates` lists ready-to-run cases; `mallard new cylinder` creates one with its mesh, run, and plot scripts. `mallard check input.toml` checks a case before a long run, and `mallard ctl <run-dir> status|stop` steers it while it runs. [First simulation](docs/tutorials/first_simulation.md) walks through the input, the output, and the comparison with the exact solution; the [tutorials](docs/tutorials/index.md) continue from there.
 
 ## Citing Mallard
 
