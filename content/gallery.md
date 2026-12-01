@@ -66,6 +66,11 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 </figure>
 
 <figure markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/volvo_q_poster.jpg" aria-label="Q-criterion isosurface behind the Volvo bluff body seen along the span and at an angle, t = 10 to 200 ms"><source src="../media/volvo_q.mp4" type="video/mp4"></video>
+<figcaption markdown>The same run in 3D: the Q-criterion isosurface (Q = 1.7·10⁶ s⁻²) from just upstream of the body to 10 D downstream, every 10 ms, its triangles drawn as written. Seen along the span (top), the alternating vortices of the wake.</figcaption>
+</figure>
+
+<figure markdown>
 ![Mean and RMS axial velocity of the Volvo cold-flow LES at five stations and on the centerline against the LDA measurements](media/volvo_cold_profiles.png){ loading=lazy width=2000 height=1014 .mallard-gallery__plot }
 <figcaption markdown>Statistics over 80-200 ms (14 shedding periods) against the LDA data of Sjunnesson et al.: recirculation length 1.27 D (measured 1.35 D), centerline minimum −0.66 U<sub>b</sub> at x/D = 0.61 (−0.64 at 0.75), and a mean deviation of 0.11 U<sub>b</sub> in the mean and 0.05 U<sub>b</sub> in the RMS axial velocity.</figcaption>
 </figure>
@@ -133,6 +138,16 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figure id="counterflow-flamelet" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/counterflow_flamelet_poster.jpg" aria-label="Temperature of the counterflow flame with an FPV flamelet table as its jets accelerate until it goes out, with the stagnation-line peak temperature against the table's S-curve"><source src="../media/counterflow_flamelet.mp4" type="video/mp4"></video>
 <figcaption markdown>**Counterflow flame with flamelet tables, strained to extinction.** The same flame with an FPV table from chemtab (`gas = "flamelet"`), its jets accelerated from 2 m/s: the stagnation-line peak temperature follows the table's burning branch (1214.7 K at χ<sub>st</sub> = 451 1/s, the table 1212.2 K) and the flame goes out at χ<sub>st</sub> = 556 1/s, 7.5% past the steady extinction point, falling to the extinguished branch. 88,305 hexahedra, 61 minutes on one A100. [Example: `counterflow_diffusion`](docs/examples.md#counterflow-diffusion)</figcaption>
+</figure>
+
+<figure id="flame-turbulence-dns" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="720" poster="../media/flame_dns_midplane_poster.jpg" aria-label="Temperature, heat release rate and vorticity on the midplane of a premixed hydrogen-air flame propagating into decaying turbulence, t = 0 to 0.4 ms"><source src="../media/flame_dns_midplane.mp4" type="video/mp4"></video>
+<figcaption markdown>**Premixed H<sub>2</sub>/air flame in decaying turbulence, DNS, in 3D.** Stoichiometric, 300 K, 1 atm, finite-rate chemistry with mixture-averaged transport, u′ = 2.1 S<sub>L</sub> and Ka = 2 on 224 × 128 × 128 hexahedra (10 cells per flame thickness), every cell drawn flat on the midplane. The turbulent flame speed is 1.141 S<sub>L</sub> over 0.2–0.4 ms and 1.235 S<sub>L</sub> over 0.3–0.4 ms, against 1.132 and 1.233 for the same DNS in the LES validation. 67,252 steps in about 7 hours on one A100. [Example: `flame_turbulence`](docs/examples.md#flame-turbulence)</figcaption>
+</figure>
+
+<figure markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/flame_dns_surface_poster.jpg" aria-label="The 1300 K temperature surface of the turbulent premixed flame colored by heat release rate, wrinkling over 0.4 ms"><source src="../media/flame_dns_surface.mp4" type="video/mp4"></video>
+<figcaption markdown>The flame surface (T = 1300 K) colored by heat release rate, every 20 µs, wrinkled by the turbulence as it burns into it; its triangles are drawn as written.</figcaption>
 </figure>
 
 <figure id="triple-flame" markdown>
