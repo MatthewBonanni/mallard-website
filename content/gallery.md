@@ -35,6 +35,21 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figcaption markdown>**Taylor–Green vortex at Re = 1600 on the full periodic box**, 256³ (16.8 million hexahedra), fifth-order TENO-E: Q-criterion isosurfaces colored by vorticity magnitude, and the dissipation rate tracing the 512³ spectral DNS (peak within 0.3%) beside the 128³ run. [Example: `taylor_green_3d`](docs/examples.md#taylor-green-3d) · [validation](validation.md#taylor-green-vortex) · [scaling on A100s](docs/guide/parallel.md#scaling-3d-taylor-green)</figcaption>
 </figure>
 
+<figure id="ellipsoid" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/ellipsoid_poster.jpg" aria-label="Entropy error on the meridian plane of Mach 0.3 flow past a 2:1 spheroid, flat wall faces above and curved faces below, with the wall pressure against potential flow and the drag histories"><source src="../media/ellipsoid.mp4" type="video/mp4"></video>
+<figcaption markdown>**Flat or curved wall faces, in 3D.** Inviscid Mach 0.3 flow past a 2:1 spheroid on the same 627,507 tetrahedra, fifth-order TENO-E. The exact flow has no drag and no entropy. With flat facets the flow separates at their corners and turns unsteady, shedding entropy and scattering the wall pressure; with the faces curved onto the spheroid (`[[mesh.curved]]`) it stays steady, with the wall pressure of potential flow, Cd = 2·10⁻⁴ and an entropy error of 4·10⁻⁶. [Example: `ellipsoid`](docs/examples.md#ellipsoid)</figcaption>
+</figure>
+
+<figure id="curved-boundaries" markdown>
+![A coarse torus: flat triangles on the left, the same triangles curved by Mallard's cubic face map on the right](validation/curved_faces_torus.png){ loading=lazy width=2000 height=760 .mallard-gallery__plot }
+<figcaption markdown>**Curved boundaries in 3D.** A coarse torus of cubic triangles: flat faces through their corners (left) and the faces Mallard maps from the high-order elements (right), which follow the surface. [Validation details](validation.md#curved-boundaries).</figcaption>
+</figure>
+
+<figure class="mallard-gallery__pair" id="curved-boundaries-2d" markdown>
+![The mallard outline meshed coarse: straight wall faces cutting off the bill, head, wing tips and tail, against curved faces following the outline](validation/curved_faces_mallard.png){ loading=lazy width=1800 height=2040 .mallard-gallery__plot }
+<figcaption markdown>**Curved boundaries in 2D.** The `mallard` example's outline meshed coarse with cubic Gmsh elements; only the wall cells are drawn. Top: chords through the corners, which cut off the shaded slivers at the bill, head, wing tips and tail. Bottom: Mallard's curved faces, which follow the outline. [Validation details](validation.md#curved-boundaries).</figcaption>
+</figure>
+
 <figure id="isotropic-turbulence" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/isotropic_turbulence_poster.jpg" aria-label="Q-criterion isosurfaces of decaying compressible isotropic turbulence colored by dilatation, a dilatation slice, and enstrophy and dilatation variance against Johnsen et al."><source src="../media/isotropic_turbulence.mp4" type="video/mp4"></video>
 <figcaption markdown>**Decaying compressible isotropic turbulence, in 3D.** The case of Johnsen et al. (2010), turbulent Mach number 0.6 and Re<sub>λ</sub> = 100, with eddy shocklets. [Example: `isotropic_turbulence`](docs/examples.md#isotropic-turbulence) · [validation](validation.md#isotropic-turbulence)</figcaption>
