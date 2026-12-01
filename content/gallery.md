@@ -85,6 +85,21 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figcaption markdown>**Cellular detonation in 3D.** The 2H<sub>2</sub>–O<sub>2</sub>–7Ar detonation of the 2D case in a 3 cm square duct: the leading shock colored by the pressure behind it, and the numerical soot foils of the four walls. [Example: `detonation_3d`](docs/examples.md#detonation-3d) · [validation](validation.md#cellular-detonation-3d)</figcaption>
 </figure>
 
+<figure markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/flame_2d_poster.jpg" aria-label="Temperature of a lean hydrogen-air flame with mixture-averaged and unity Lewis number transport, and the consumption speed"><source src="../media/flame_2d.mp4" type="video/mp4"></video>
+<figcaption markdown>**Differential diffusion in a lean H<sub>2</sub>/air flame.** φ = 0.4, 700 K, 1 atm, from the same initial wrinkle with mixture-averaged transport (left) and unity Lewis numbers (right): with mixture-averaged transport the burnt gas behind the bulges is superadiabatic (up to 1.017 T<sub>ad</sub>) and the flame burns faster; with unity Lewis numbers it stays within 0.4% of T<sub>ad</sub>. [Example: `flame_2d`](docs/examples.md#flame-2d) · [validation](validation.md#lean-flame)</figcaption>
+</figure>
+
+<figure class="mallard-gallery__pair" id="counterflow-flame" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1000" height="520" poster="../media/counterflow_poster.jpg" aria-label="Temperature and streamlines of a counterflow diffusion flame blown out at high strain, with the peak temperature over time"><source src="../media/counterflow.mp4" type="video/mp4"></video>
+<figcaption markdown>**Counterflow diffusion flame and extinction, in 3D.** H<sub>2</sub>/N<sub>2</sub> (1:3) against air at 300 K and 1 atm, from opposed round jets 10 mm apart with N<sub>2</sub> coflows, on a quarter domain of 46,464 hexahedra (15 cells per flame width), against Cantera's `CounterflowDiffusionFlame`. [Example: `counterflow_diffusion`](docs/examples.md#counterflow-diffusion)</figcaption>
+</figure>
+
+<figure markdown>
+![Peak temperature of the counterflow diffusion flame against local strain rate and against spread rate, Mallard runs on the Cantera curve within 2%](media/counterflow_strain.png){ loading=lazy width=2053 height=683 .mallard-gallery__plot }
+<figcaption markdown>Peak temperature against strain: within 2% of Cantera from 344 to 1640 1/s at matched local strain rate (+0.35% to +1.92%, up to 91% of Cantera's extinction strain of 1811 1/s), and within 1.1% at matched spread rate. Mallard's points are the runs of [#171](https://github.com/MatthewBonanni/mallard/pull/171); the Cantera curve is the grid-converged reference of [#1228](https://github.com/MatthewBonanni/mallard/pull/1228), converged at every strain rate.</figcaption>
+</figure>
+
 <figure id="triple-flame" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/triple_flame_poster.jpg" aria-label="Heat release and streamlines of triple flames in hydrogen/air mixing layers of two thicknesses, and their propagation speed over time"><source src="../media/triple_flame.mp4" type="video/mp4"></video>
 <figcaption markdown>**Triple flames** (Ruetsch, Vervisch & Liñán 1995). H<sub>2</sub>:N<sub>2</sub> = 1:1 against air at 300 K and 1 atm, in inlet mixing layers 4 and 12 thermal thicknesses thick, with detailed chemistry and mixture-averaged transport; the inflow is raised to the flame's speed to hold it in place. [Example: `triple_flame`](docs/examples.md#triple-flame)</figcaption>
