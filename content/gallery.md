@@ -35,6 +35,11 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figcaption markdown>**Taylor–Green vortex at Re = 1600 on the full periodic box**, 256³ (16.8 million hexahedra), fifth-order TENO-E: Q-criterion isosurfaces colored by vorticity magnitude, and the dissipation rate tracing the 512³ spectral DNS (peak within 0.3%) beside the 128³ run. [Example: `taylor_green_3d`](docs/examples.md#taylor-green-3d) · [validation](validation.md#taylor-green-vortex) · [scaling on A100s](docs/guide/parallel.md#scaling-3d-taylor-green)</figcaption>
 </figure>
 
+<figure id="taylor-green-mixed" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/tgv_mixed_poster.jpg" aria-label="Q-criterion isosurface of the Taylor-Green vortex on a box of hexahedra, pyramids and prisms, beside the dissipation rate against the spectral DNS and the same scheme on hexahedra"><source src="../media/tgv_mixed.mp4" type="video/mp4"></video>
+<figcaption markdown>**Taylor–Green vortex on hexahedra, pyramids and prisms.** One cell type per third of the periodic box (1.59 million cells), fourth-order TENO-E: the Q = 1 isosurface drawn from each cell's reconstruction polynomial, and the dissipation rate, peaking at 0.01249 at t = 8.38 against 0.01181 at t = 8.46 for the same scheme on 117³ hexahedra and 0.01286 at t = 8.97 for the 512³ spectral DNS. 38 minutes on one A100. [Example: `taylor_green_3d`](docs/examples.md#taylor-green-3d)</figcaption>
+</figure>
+
 <figure id="ellipsoid" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/ellipsoid_poster.jpg" aria-label="Entropy error on the meridian plane of Mach 0.3 flow past a 2:1 spheroid, flat wall faces above and curved faces below, with the wall pressure against potential flow and the drag histories"><source src="../media/ellipsoid.mp4" type="video/mp4"></video>
 <figcaption markdown>**Flat or curved wall faces, in 3D.** Inviscid Mach 0.3 flow past a 2:1 spheroid on the same 627,507 tetrahedra, fifth-order TENO-E. The exact flow has no drag and no entropy. With flat facets the flow separates at their corners and turns unsteady, shedding entropy and scattering the wall pressure; with the faces curved onto the spheroid (`[[mesh.curved]]`) it stays steady, with the wall pressure of potential flow, Cd = 2·10⁻⁴ and an entropy error of 4·10⁻⁶. [Example: `ellipsoid`](docs/examples.md#ellipsoid)</figcaption>
@@ -53,6 +58,21 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figure id="isotropic-turbulence" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/isotropic_turbulence_poster.jpg" aria-label="Q-criterion isosurfaces of decaying compressible isotropic turbulence colored by dilatation, a dilatation slice, and enstrophy and dilatation variance against Johnsen et al."><source src="../media/isotropic_turbulence.mp4" type="video/mp4"></video>
 <figcaption markdown>**Decaying compressible isotropic turbulence, in 3D.** The case of Johnsen et al. (2010), turbulent Mach number 0.6 and Re<sub>λ</sub> = 100, with eddy shocklets. [Example: `isotropic_turbulence`](docs/examples.md#isotropic-turbulence) · [validation](validation.md#isotropic-turbulence)</figcaption>
+</figure>
+
+<figure id="volvo-bluff-body" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/volvo_midspan_poster.jpg" aria-label="Axial velocity and vorticity on the mid-span plane of the Volvo bluff-body channel, cold-flow LES, t = 0 to 200 ms"><source src="../media/volvo_midspan.mp4" type="video/mp4"></video>
+<figcaption markdown>**Volvo bluff-body combustor, cold-flow LES, in 3D.** Air at 16.6 m/s past a 40 mm triangle (Re<sub>D</sub> = 45,000) with digital-filter inflow turbulence, the Sigma model and the hybrid KEEP/HLLC flux on 2.7 million hexahedra, every cell drawn flat on the mid-span plane. 417,000 steps (200 ms) in 5.2 hours on one A100. [Example: `volvo_bluff_body`](docs/examples.md#volvo-bluff-body)</figcaption>
+</figure>
+
+<figure markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/volvo_q_poster.jpg" aria-label="Q-criterion isosurface behind the Volvo bluff body seen along the span and at an angle, t = 10 to 200 ms"><source src="../media/volvo_q.mp4" type="video/mp4"></video>
+<figcaption markdown>The same run in 3D: the Q-criterion isosurface (Q = 1.7·10⁶ s⁻²) from just upstream of the body to 10 D downstream, every 10 ms, its triangles drawn as written. Seen along the span (top), the alternating vortices of the wake.</figcaption>
+</figure>
+
+<figure markdown>
+![Mean and RMS axial velocity of the Volvo cold-flow LES at five stations and on the centerline against the LDA measurements](media/volvo_cold_profiles.png){ loading=lazy width=2000 height=1014 .mallard-gallery__plot }
+<figcaption markdown>Statistics over 80-200 ms (14 shedding periods) against the LDA data of Sjunnesson et al.: recirculation length 1.27 D (measured 1.35 D), centerline minimum −0.66 U<sub>b</sub> at x/D = 0.61 (−0.64 at 0.75), and a mean deviation of 0.11 U<sub>b</sub> in the mean and 0.05 U<sub>b</sub> in the RMS axial velocity.</figcaption>
 </figure>
 
 <figure id="particle-wake" markdown>
@@ -100,6 +120,21 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figcaption markdown>Peak temperature against strain: within 2% of Cantera from 344 to 1640 1/s at matched local strain rate (+0.35% to +1.92%, up to 91% of Cantera's extinction strain of 1811 1/s), and within 1.1% at matched spread rate. Mallard's points are the runs of [#171](https://github.com/MatthewBonanni/mallard/pull/171); the Cantera curve is the grid-converged reference of [#1228](https://github.com/MatthewBonanni/mallard/pull/1228), converged at every strain rate.</figcaption>
 </figure>
 
+<figure id="counterflow-flamelet" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/counterflow_flamelet_poster.jpg" aria-label="Temperature of the counterflow flame with an FPV flamelet table as its jets accelerate until it goes out, with the stagnation-line peak temperature against the table's S-curve"><source src="../media/counterflow_flamelet.mp4" type="video/mp4"></video>
+<figcaption markdown>**Counterflow flame with flamelet tables, strained to extinction.** The same flame with an FPV table from chemtab (`gas = "flamelet"`), its jets accelerated from 2 m/s: the stagnation-line peak temperature follows the table's burning branch (1214.7 K at χ<sub>st</sub> = 451 1/s, the table 1212.2 K) and the flame goes out at χ<sub>st</sub> = 556 1/s, 7.5% past the steady extinction point, falling to the extinguished branch. 88,305 hexahedra, 61 minutes on one A100. [Example: `counterflow_diffusion`](docs/examples.md#counterflow-diffusion)</figcaption>
+</figure>
+
+<figure id="flame-turbulence-dns" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="720" poster="../media/flame_dns_midplane_poster.jpg" aria-label="Temperature, heat release rate and vorticity on the midplane of a premixed hydrogen-air flame propagating into decaying turbulence, t = 0 to 0.4 ms"><source src="../media/flame_dns_midplane.mp4" type="video/mp4"></video>
+<figcaption markdown>**Premixed H<sub>2</sub>/air flame in decaying turbulence, DNS, in 3D.** Stoichiometric, 300 K, 1 atm, finite-rate chemistry with mixture-averaged transport, u′ = 2.1 S<sub>L</sub> and Ka = 2 on 224 × 128 × 128 hexahedra (10 cells per flame thickness), every cell drawn flat on the midplane. The turbulent flame speed is 1.141 S<sub>L</sub> over 0.2–0.4 ms and 1.235 S<sub>L</sub> over 0.3–0.4 ms, against 1.132 and 1.233 for the same DNS in the LES validation. 67,252 steps in about 7 hours on one A100. [Example: `flame_turbulence`](docs/examples.md#flame-turbulence)</figcaption>
+</figure>
+
+<figure markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/flame_dns_surface_poster.jpg" aria-label="The 1300 K temperature surface of the turbulent premixed flame colored by heat release rate, wrinkling over 0.4 ms"><source src="../media/flame_dns_surface.mp4" type="video/mp4"></video>
+<figcaption markdown>The flame surface (T = 1300 K) colored by heat release rate, every 20 µs, wrinkled by the turbulence as it burns into it; its triangles are drawn as written.</figcaption>
+</figure>
+
 <figure id="triple-flame" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/triple_flame_poster.jpg" aria-label="Heat release and streamlines of triple flames in hydrogen/air mixing layers of two thicknesses, and their propagation speed over time"><source src="../media/triple_flame.mp4" type="video/mp4"></video>
 <figcaption markdown>**Triple flames** (Ruetsch, Vervisch & Liñán 1995). H<sub>2</sub>:N<sub>2</sub> = 1:1 against air at 300 K and 1 atm, in inlet mixing layers 4 and 12 thermal thicknesses thick, with detailed chemistry and mixture-averaged transport; the inflow is raised to the flame's speed to hold it in place. [Example: `triple_flame`](docs/examples.md#triple-flame)</figcaption>
@@ -113,6 +148,16 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figure id="flame-vortex-quenching" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/flame_vortex_quenching_poster.jpg" aria-label="A vortex pair against a radiating lean methane flame at phi 0.42 and 0.44 and an adiabatic one: the pocket quenches only in the strongest losses"><source src="../media/flame_vortex_quenching.mp4" type="video/mp4"></video>
 <figcaption markdown>**Flame–vortex quenching by radiative heat loss.** A vortex pair (r = 4 δ<sub>L</sub>, u′ = 30 S<sub>L</sub>) cuts a pocket of fresh gas out of a lean CH<sub>4</sub>/air flame near its radiative limit (φ = 0.42), and the pocket goes out in burnt gas that radiation has cooled. [Example: `flame_vortex_quenching`](docs/examples.md#flame-vortex-quenching) · [validation](validation.md#flame-vortex-quenching)</figcaption>
+</figure>
+
+<figure id="droplet-turbulence" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="700" poster="../media/droplet_turbulence_poster.jpg" aria-label="Temperature, water vapor, vorticity and droplet number density on the midplane of a box of decaying turbulence with evaporating water droplets"><source src="../media/droplet_turbulence.mp4" type="video/mp4"></video>
+<figcaption markdown>**Evaporating water droplets in turbulence, in 3D.** 216,000 droplets of 15 µm (water by name: CoolProp's saturated properties), two-way coupled, in decaying isotropic turbulence of air at 800 K on 80³ hexahedra: they gather between the vortices as they evaporate, and the gas cools and fills with vapor. 3.3 hours on one A100. [Example: `droplet_turbulence`](docs/examples.md#droplet-turbulence)</figcaption>
+</figure>
+
+<figure markdown>
+![Mean droplet diameter squared, fraction of droplets left and mean gas temperature against an isolated droplet, the well-mixed box and the exact end state](media/droplet_turbulence_plot.png){ loading=lazy width=2000 height=838 .mallard-gallery__plot }
+<figcaption markdown>Against references computed independently with Cantera and CoolProp: the mean gas temperature stays within 7.4 K of the well-mixed closed box and ends 1.7 K above the exact end state of adiabatic evaporation (451.1 K); the last droplets, in the vapor-rich clusters, evaporate more slowly than in the well-mixed box.</figcaption>
 </figure>
 
 <figure markdown>

@@ -225,6 +225,11 @@
     "alt": "Vorticity behind the triangular flameholder of the Volvo bluff-body combustor",
     "more": "validation.md#les-volvo"
   },
+  "droplet_turbulence": {
+    "image": "media/droplet_turbulence_poster.jpg",
+    "alt": "Temperature, water vapor, vorticity and droplet number density of evaporating water droplets in decaying turbulence",
+    "more": "gallery.md#droplet-turbulence"
+  },
   "premixed_flame/ch4": {
     "image": "validation/flame_speed_ch4.png",
     "alt": "Flame speeds of CH4/air flames against Cantera",
