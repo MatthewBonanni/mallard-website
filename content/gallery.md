@@ -1,6 +1,6 @@
 ---
 title: Gallery
-description: Animations of Mallard simulations - a 16.8-million-cell 2D Riemann problem, double Mach reflection, 3D turbulence and wakes, particles in a vortex street and over a backward-facing step, detonations, flames and the viscous shock tube.
+description: Animations of Mallard simulations - a 16.8-million-cell 2D Riemann problem, double Mach reflection, 3D turbulence, particles in a vortex street, detonations, flames and the viscous shock tube.
 hide:
   - navigation
   - toc
@@ -75,24 +75,9 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figcaption markdown>Statistics over 80-200 ms (14 shedding periods) against the LDA data of Sjunnesson et al.: recirculation length 1.27 D (measured 1.35 D), centerline minimum −0.66 U<sub>b</sub> at x/D = 0.61 (−0.64 at 0.75), and a mean deviation of 0.11 U<sub>b</sub> in the mean and 0.05 U<sub>b</sub> in the RMS axial velocity.</figcaption>
 </figure>
 
-<figure markdown>
-<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/sphere_poster.jpg" aria-label="Mach 3 flow over a sphere: Mach number on the horizontal meridian, numerical schlieren on the vertical one and the revolved bow shock, with the standoff distance against Billig's correlation and the stagnation-line pressure"><source src="../media/sphere.mp4" type="video/mp4"></video>
-<figcaption markdown>**Mach 3 flow over a sphere, in 3D.** Mach number on the horizontal meridian, numerical schlieren on the vertical one, and the revolved bow shock. [Example: `sphere_mach3`](docs/examples.md#sphere-mach3) · [validation](validation.md#mach-3-sphere)</figcaption>
-</figure>
-
-<figure markdown>
-<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/sphere_re300_poster.jpg" aria-label="Q-criterion isosurfaces of the hairpin vortices shed by a sphere at Re = 300, colored by streamwise velocity, with drag and lift histories"><source src="../media/sphere_re300.mp4" type="video/mp4"></video>
-<figcaption markdown>**Sphere at Re = 300, in 3D.** Periodic shedding of hairpin vortices from a wake with one plane of symmetry: smoothed Q-criterion isosurfaces (Q = 0.02 (U/D)²) colored by streamwise velocity, and the drag and lift coefficients. [Example: `sphere_re300`](docs/examples.md#sphere-re300) · [validation](validation.md#sphere-re300)</figcaption>
-</figure>
-
 <figure id="particle-wake" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/particle_wake_poster.jpg" aria-label="Solid particles of Stokes numbers 0, 0.25, 1 and 4 seeded upstream of a cylinder and swept through its Karman vortex street, over the vorticity of the gas"><source src="../media/particle_wake.mp4" type="video/mp4"></video>
 <figcaption markdown>**Solid particles in a Kármán vortex street.** A cylinder at Re = 100 and Mach 0.2, fifth-order TENO on 245,760 quadrilaterals, and 134,000 particles for each Stokes number St = τU/D seeded upstream once the shedding is developed. Tracers wrap into the vortices; at St = 1 the particles are flung out of the vortex cores and the recirculation and gather on the braids between them (20 to 54 particles in the cores, against about 1,100 tracers); at St = 4 they are only bent by the street, rebound off the front of the cylinder and leave a shadow behind it. [Example: `particle_wake`](docs/examples.md#particle-wake) · [guide](docs/guide/particles.md)</figcaption>
-</figure>
-
-<figure id="particle-step" markdown>
-<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/particle_step_poster.jpg" aria-label="Tracers and solid particles of Stokes numbers 1 and 4 seeded in the inlet channel of a backward-facing step and carried through its separated shear layer, over the vorticity of the gas"><source src="../media/particle_step.mp4" type="video/mp4"></video>
-<figcaption markdown>**Solid particles over a backward-facing step** (after Fessler & Eaton 1997, 1999). Laminar channel flow at Re<sub>H</sub> = 3000 and Mach 0.3 separates at a step of expansion ratio 5:3 into a shear layer that rolls up into vortices; 45,600 particles per Stokes number St = τU<sub>0</sub>/5H, one-way coupled, are seeded in the inlet channel. Tracers roll up with the vortices and fill the recirculation zone; at St = 1 the particles are flung out of the vortex cores and enter the zone only in tongues between them (0.28 as many under the shear layer as tracers); at St = 4 they cross the shear layer and never reach the floor upstream of 8 H: the trends Fessler & Eaton measured. Fifth-order TENO on 29,280 quadrilaterals. [Example: `particle_step`](docs/examples.md#particle-step) · [guide](docs/guide/particles.md)</figcaption>
 </figure>
 
 <figure id="pulsed-jet" markdown>

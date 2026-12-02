@@ -98,8 +98,7 @@
   },
   "particle_step": {
     "image": "media/particle_step_poster.jpg",
-    "alt": "Tracers and particles of Stokes numbers 1 and 4 carried over a backward-facing step, over the vorticity of the gas",
-    "more": "gallery.md#particle-step"
+    "alt": "Tracers and particles of Stokes numbers 1 and 4 carried over a backward-facing step, over the vorticity of the gas"
   },
   "pulsed_jet": {
     "image": "media/pulsed_jet_poster.jpg",
@@ -147,8 +146,7 @@
   },
   "counterflow_diffusion": {
     "image": "media/counterflow_strain.png",
-    "alt": "Peak temperature of the counterflow diffusion flame against strain rate, Mallard against Cantera",
-    "more": "gallery.md#counterflow-flame"
+    "alt": "Peak temperature of the counterflow diffusion flame against strain rate, Mallard against Cantera"
   },
   "triple_flame": {
     "image": "media/triple_flame_poster.jpg",
