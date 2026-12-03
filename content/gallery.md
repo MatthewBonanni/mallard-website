@@ -35,6 +35,11 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figcaption markdown>**Taylor–Green vortex at Re = 1600 on the full periodic box**, 256³ (16.8 million hexahedra), fifth-order TENO-E: Q-criterion isosurfaces colored by vorticity magnitude, and the dissipation rate tracing the 512³ spectral DNS (peak within 0.3%) beside the 128³ run. [Example: `taylor_green_3d`](docs/examples.md#taylor-green-3d) · [validation](validation.md#taylor-green-vortex) · [scaling on A100s](docs/guide/parallel.md#scaling-3d-taylor-green)</figcaption>
 </figure>
 
+<figure id="taylor-green-mixed" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/tgv_mixed_poster.jpg" aria-label="Q-criterion isosurface of the Taylor-Green vortex on a box of hexahedra, pyramids and prisms, beside the dissipation rate against the spectral DNS and the same scheme on hexahedra"><source src="../media/tgv_mixed.mp4" type="video/mp4"></video>
+<figcaption markdown>**Taylor–Green vortex on hexahedra, pyramids and prisms.** One cell type per third of the periodic box (1.59 million cells), fourth-order TENO-E: the Q = 1 isosurface drawn from each cell's reconstruction polynomial, and the dissipation rate, peaking at 0.01249 at t = 8.38 against 0.01181 at t = 8.46 for the same scheme on 117³ hexahedra and 0.01286 at t = 8.97 for the 512³ spectral DNS. 38 minutes on one A100. [Example: `taylor_green_3d`](docs/examples.md#taylor-green-3d)</figcaption>
+</figure>
+
 <figure id="ellipsoid" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/ellipsoid_poster.jpg" aria-label="Entropy error on the meridian plane of Mach 0.3 flow past a 2:1 spheroid, flat wall faces above and curved faces below, with the wall pressure against potential flow and the drag histories"><source src="../media/ellipsoid.mp4" type="video/mp4"></video>
 <figcaption markdown>**Flat or curved wall faces, in 3D.** Inviscid Mach 0.3 flow past a 2:1 spheroid on the same 627,507 tetrahedra, fifth-order TENO-E. The exact flow has no drag and no entropy. With flat facets the flow separates at their corners and turns unsteady, shedding entropy and scattering the wall pressure; with the faces curved onto the spheroid (`[[mesh.curved]]`) it stays steady, with the wall pressure of potential flow, Cd = 2·10⁻⁴ and an entropy error of 4·10⁻⁶. [Example: `ellipsoid`](docs/examples.md#ellipsoid)</figcaption>
@@ -98,6 +103,21 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figure markdown>
 ![Peak temperature of the counterflow diffusion flame against local strain rate and against spread rate, Mallard runs on the Cantera curve within 2%](media/counterflow_strain.png){ loading=lazy width=2053 height=683 .mallard-gallery__plot }
 <figcaption markdown>Peak temperature against strain: within 2% of Cantera from 344 to 1640 1/s at matched local strain rate (+0.35% to +1.92%, up to 91% of Cantera's extinction strain of 1811 1/s), and within 1.1% at matched spread rate. Mallard's points are the runs of [#171](https://github.com/MatthewBonanni/mallard/pull/171); the Cantera curve is the grid-converged reference of [#1228](https://github.com/MatthewBonanni/mallard/pull/1228), converged at every strain rate.</figcaption>
+</figure>
+
+<figure id="counterflow-flamelet" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/counterflow_flamelet_poster.jpg" aria-label="Temperature of the counterflow flame with an FPV flamelet table as its jets accelerate until it goes out, with the stagnation-line peak temperature against the table's S-curve"><source src="../media/counterflow_flamelet.mp4" type="video/mp4"></video>
+<figcaption markdown>**Counterflow flame with flamelet tables, strained to extinction.** The same flame with an FPV table from chemtab (`gas = "flamelet"`), its jets accelerated from 2 m/s: the stagnation-line peak temperature follows the table's burning branch (1214.7 K at χ<sub>st</sub> = 451 1/s, the table 1212.2 K) and the flame goes out at χ<sub>st</sub> = 556 1/s, 7.5% past the steady extinction point, falling to the extinguished branch. 88,305 hexahedra, 61 minutes on one A100. [Example: `counterflow_diffusion`](docs/examples.md#counterflow-diffusion)</figcaption>
+</figure>
+
+<figure id="flame-turbulence-dns" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="720" poster="../media/flame_dns_midplane_poster.jpg" aria-label="Temperature, heat release rate and vorticity on the midplane of a premixed hydrogen-air flame propagating into decaying turbulence, t = 0 to 0.4 ms"><source src="../media/flame_dns_midplane.mp4" type="video/mp4"></video>
+<figcaption markdown>**Premixed H<sub>2</sub>/air flame in decaying turbulence, DNS, in 3D.** Stoichiometric, 300 K, 1 atm, finite-rate chemistry with mixture-averaged transport, u′ = 2.1 S<sub>L</sub> and Ka = 2 on 224 × 128 × 128 hexahedra (10 cells per flame thickness), every cell drawn flat on the midplane. The turbulent flame speed is 1.141 S<sub>L</sub> over 0.2–0.4 ms and 1.235 S<sub>L</sub> over 0.3–0.4 ms, against 1.132 and 1.233 for the same DNS in the LES validation. 67,252 steps in about 7 hours on one A100. [Example: `flame_turbulence`](docs/examples.md#flame-turbulence)</figcaption>
+</figure>
+
+<figure markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/flame_dns_surface_poster.jpg" aria-label="The 1300 K temperature surface of the turbulent premixed flame colored by heat release rate, wrinkling over 0.4 ms"><source src="../media/flame_dns_surface.mp4" type="video/mp4"></video>
+<figcaption markdown>The flame surface (T = 1300 K) colored by heat release rate, every 20 µs, wrinkled by the turbulence as it burns into it; its triangles are drawn as written.</figcaption>
 </figure>
 
 <figure id="triple-flame" markdown>
