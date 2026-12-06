@@ -47,6 +47,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
     - [Finite-rate chemistry](docs/guide/thermochemistry.md#finite-rate-chemistry): stiff Rosenbrock or BDF integration in every cell, with Strang or SIMPLER splitting
     - [Tabulated chemistry](docs/guide/flamelet.md): flamelet/progress-variable (FPV) tables from [chemtab](https://github.com/MatthewBonanni/chemtab), with LES and thickened flames
     - Detailed transport, Soret diffusion, optically thin radiation
+    - [Rotating reference frames](docs/guide/sources.md#rotating-frame): Coriolis and centrifugal forces, for rotor and swirler sectors without mesh motion
     - Source terms and sponges given as expressions over named regions
     - Regions can be arrays of copies, move with `t`, wrap across periodic boundaries, or follow the solution (`T > 1500`, isosurfaces)
     - Regions from watertight STL and OBJ solids, in their drawing units
@@ -122,6 +123,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
         - `mallard post derive`: derived fields
         - `mallard post extract`: probes and region integrals from existing output
         - `mallard post flame`: premixed flame position, thermal thickness, and consumption and displacement speeds
+        - `mallard table check`: check a tabulated-chemistry table with the reader a run uses
         - Tab completion for bash, zsh, and fish
     - [Triggers](docs/guide/running.md#triggers) on time, probes, forces, and integrals or reductions over regions (`max(T, "domain") > 2500`) stop the run, write output, start or stop statistics, log, or change a setting; steps land exactly on the tested times
     - A self-contained `report.html` for every run: outcome, configuration, health, monitor plots, cost, and output
@@ -134,6 +136,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
     - Initial-transient detection (MSER-5) and batch-means confidence intervals start statistics automatically and stop the run at convergence
     - C++ API: step a case from your own program with the same results as `mallard -i`; CMake package (`find_package(Mallard)`)
     - Python package: output files as NumPy arrays and post-processing commands as functions
+    - [Desktop GUI](https://github.com/MatthewBonanni/mallard-gui), in progress: case setup, runs, and results through the `mallard` command line
 
     [Input files](docs/guide/input_files.md) · [Command line](docs/guide/cli.md) · [Run report](docs/guide/output.md#run-report-reporthtml) · [Divergence report](docs/guide/running.md#the-divergence-report) · [Derived fields](docs/guide/output.md#derived-fields) · [Probes](docs/guide/probes.md) · [Grid convergence](docs/guide/convergence.md) · [C++ API](docs/guide/cpp_api.md) · [Python](docs/guide/python.md) · [Input reference](docs/input.md)
 
