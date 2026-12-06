@@ -62,12 +62,13 @@ you from this first run to multi-GPU LES, one step at a time.
     [Performance](guide/performance.md) ·
     [Python](guide/python.md)
 
--   :material-tune-variant:{ .lg .middle } __Input builder__
+-   :material-monitor:{ .lg .middle } __Desktop GUI__
 
     ---
 
-    [Input builder](builder.md): start from a template and edit an input
-    file in the browser, with every key and its default at hand
+    The [Mallard GUI](https://github.com/MatthewBonanni/mallard-gui#install-and-run)
+    ([download](https://github.com/MatthewBonanni/mallard-gui/releases/latest)): set up and
+    check a case, run it, and view its results
 
 -   :material-play-circle-outline:{ .lg .middle } __Examples and gallery__
 
