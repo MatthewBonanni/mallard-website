@@ -204,11 +204,17 @@ def main():
 
     for page, (repo_path, text) in pages.items():
         text = rewrite(page, repo_path, text)
-        if page in DESCRIPTIONS and not text.startswith("---"):
-            front = "search:\n  boost: 3\n" if page == "input.md" else ""
-            if page == "examples.md":
-                front = "hide:\n  - navigation\n"
-            text = f"---\ndescription: {json.dumps(DESCRIPTIONS[page])}\n{front}---\n\n" + text
+        if not text.startswith("---"):
+            front = f"description: {json.dumps(DESCRIPTIONS[page])}\n" if page in DESCRIPTIONS else ""
+            if page == "input.md":
+                front += "search:\n  boost: 3\n"
+            elif page == "examples.md":
+                front += "hide:\n  - navigation\n"
+            elif page.startswith("design/"):
+                # Contributor rationale, a third of the search index: search finds the user docs
+                front += "search:\n  exclude: true\n"
+            if front:
+                text = f"---\n{front}---\n\n" + text
         out = docs / page
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text)
