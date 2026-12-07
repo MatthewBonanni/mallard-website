@@ -76,6 +76,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
     - [Two-way coupling](docs/guide/particles.md#two-way-coupling) that conserves momentum and energy to round-off, with sources spread over a physical width and dispersed-phase fields
     - [Injectors](docs/guide/particles.md#injectors) at points, boundary zones, and regions, with Rosin–Rammler, log-normal or tabulated sizes; the same particles on any rank count
     - [Evaporating droplets](docs/guide/particles.md#evaporating-droplets) in gas mixtures: d²-law or Abramzon–Sirignano, film properties from the mechanism, and boiling; vapor sources conserve mass, species, momentum, and energy
+    - [Flash boiling](docs/guide/particles.md#flash-boiling) of superheated droplets, for hot fuel and cryogens in low-pressure chambers
     - [Named liquids](docs/guide/particles.md#named-liquids) (water, alkanes, alcohols, ammonia, and more) with saturated-liquid properties tabulated from CoolProp
     - Runs on GPUs and MPI, bitwise identical on any rank count and across restarts
 
