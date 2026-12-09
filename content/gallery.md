@@ -156,7 +156,7 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 </figure>
 
 <figure markdown>
-![Mean droplet diameter squared, fraction of droplets left and mean gas temperature against an isolated droplet, the well-mixed box and the exact end state](media/droplet_turbulence_plot.png){ loading=lazy width=2000 height=838 .mallard-gallery__plot }
+![Mean droplet diameter squared, fraction of droplets left and mean gas temperature against an isolated droplet, the well-mixed box and the exact end state](media/droplet_turbulence_plot.png){ loading=lazy width=2000 height=1038 .mallard-gallery__plot }
 <figcaption markdown>Against references computed independently with Cantera and CoolProp: the mean gas temperature stays within 7.4 K of the well-mixed closed box and ends 1.7 K above the exact end state of adiabatic evaporation (451.1 K); the last droplets, in the vapor-rich clusters, evaporate more slowly than in the well-mixed box.</figcaption>
 </figure>
 
