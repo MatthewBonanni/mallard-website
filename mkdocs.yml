@@ -144,6 +144,7 @@ nav:
       - Performance: docs/guide/performance.md
       - Python: docs/guide/python.md
       - C++ API: docs/guide/cpp_api.md
+      - "Sessions: Mallard for programs": docs/guide/session.md
   - Examples: docs/examples.md
   - Gallery: gallery.md
   - Verification and validation:
