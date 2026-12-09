@@ -60,6 +60,21 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figcaption markdown>**Decaying compressible isotropic turbulence, in 3D.** The case of Johnsen et al. (2010), turbulent Mach number 0.6 and Re<sub>λ</sub> = 100, with eddy shocklets. [Example: `isotropic_turbulence`](docs/examples.md#isotropic-turbulence) · [validation](validation.md#isotropic-turbulence)</figcaption>
 </figure>
 
+<figure id="volvo-bluff-body" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/volvo_midspan_poster.jpg" aria-label="Axial velocity and vorticity on the mid-span plane of the Volvo bluff-body channel, cold-flow LES, t = 0 to 200 ms"><source src="../media/volvo_midspan.mp4" type="video/mp4"></video>
+<figcaption markdown>**Volvo bluff-body combustor, cold-flow LES, in 3D.** Air at 16.6 m/s past a 40 mm triangle (Re<sub>D</sub> = 45,000) with digital-filter inflow turbulence, the Sigma model and the hybrid KEEP/HLLC flux on 2.7 million hexahedra, every cell drawn flat on the mid-span plane. 417,000 steps (200 ms) in 5.2 hours on one A100. [Example: `volvo_bluff_body`](docs/examples.md#volvo-bluff-body)</figcaption>
+</figure>
+
+<figure markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/volvo_q_poster.jpg" aria-label="Q-criterion isosurface behind the Volvo bluff body seen along the span and at an angle, t = 10 to 200 ms"><source src="../media/volvo_q.mp4" type="video/mp4"></video>
+<figcaption markdown>The same run in 3D: the Q-criterion isosurface (Q = 1.7·10⁶ s⁻²) from just upstream of the body to 10 D downstream, every 10 ms, its triangles drawn as written. Seen along the span (top), the alternating vortices of the wake.</figcaption>
+</figure>
+
+<figure markdown>
+![Mean and RMS axial velocity of the Volvo cold-flow LES at five stations and on the centerline against the LDA measurements](media/volvo_cold_profiles.png){ loading=lazy width=2000 height=1014 .mallard-gallery__plot }
+<figcaption markdown>Statistics over 80-200 ms (14 shedding periods) against the LDA data of Sjunnesson et al.: recirculation length 1.27 D (measured 1.35 D), centerline minimum −0.66 U<sub>b</sub> at x/D = 0.61 (−0.64 at 0.75), and a mean deviation of 0.11 U<sub>b</sub> in the mean and 0.05 U<sub>b</sub> in the RMS axial velocity.</figcaption>
+</figure>
+
 <figure id="particle-wake" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/particle_wake_poster.jpg" aria-label="Solid particles of Stokes numbers 0, 0.25, 1 and 4 seeded upstream of a cylinder and swept through its Karman vortex street, over the vorticity of the gas"><source src="../media/particle_wake.mp4" type="video/mp4"></video>
 <figcaption markdown>**Solid particles in a Kármán vortex street.** A cylinder at Re = 100 and Mach 0.2, fifth-order TENO on 245,760 quadrilaterals, and 134,000 particles for each Stokes number St = τU/D seeded upstream once the shedding is developed. Tracers wrap into the vortices; at St = 1 the particles are flung out of the vortex cores and the recirculation and gather on the braids between them (20 to 54 particles in the cores, against about 1,100 tracers); at St = 4 they are only bent by the street, rebound off the front of the cylinder and leave a shadow behind it. [Example: `particle_wake`](docs/examples.md#particle-wake) · [guide](docs/guide/particles.md)</figcaption>
@@ -133,6 +148,16 @@ Every case here is one of Mallard's [examples](docs/examples.md). Quantitative c
 <figure id="flame-vortex-quenching" markdown>
 <video data-autoplay controls loop muted playsinline preload="none" width="1920" height="1080" poster="../media/flame_vortex_quenching_poster.jpg" aria-label="A vortex pair against a radiating lean methane flame at phi 0.42 and 0.44 and an adiabatic one: the pocket quenches only in the strongest losses"><source src="../media/flame_vortex_quenching.mp4" type="video/mp4"></video>
 <figcaption markdown>**Flame–vortex quenching by radiative heat loss.** A vortex pair (r = 4 δ<sub>L</sub>, u′ = 30 S<sub>L</sub>) cuts a pocket of fresh gas out of a lean CH<sub>4</sub>/air flame near its radiative limit (φ = 0.42), and the pocket goes out in burnt gas that radiation has cooled. [Example: `flame_vortex_quenching`](docs/examples.md#flame-vortex-quenching) · [validation](validation.md#flame-vortex-quenching)</figcaption>
+</figure>
+
+<figure id="droplet-turbulence" markdown>
+<video data-autoplay controls loop muted playsinline preload="none" width="1920" height="700" poster="../media/droplet_turbulence_poster.jpg" aria-label="Temperature, water vapor, vorticity and droplet number density on the midplane of a box of decaying turbulence with evaporating water droplets"><source src="../media/droplet_turbulence.mp4" type="video/mp4"></video>
+<figcaption markdown>**Evaporating water droplets in turbulence, in 3D.** 216,000 droplets of 15 µm (water by name: CoolProp's saturated properties), two-way coupled, in decaying isotropic turbulence of air at 800 K on 80³ hexahedra: they gather between the vortices as they evaporate, and the gas cools and fills with vapor. 3.3 hours on one A100. [Example: `droplet_turbulence`](docs/examples.md#droplet-turbulence)</figcaption>
+</figure>
+
+<figure markdown>
+![Mean droplet diameter squared, fraction of droplets left and mean gas temperature against an isolated droplet, the well-mixed box and the exact end state](media/droplet_turbulence_plot.png){ loading=lazy width=2000 height=1038 .mallard-gallery__plot }
+<figcaption markdown>Against references computed independently with Cantera and CoolProp: the mean gas temperature stays within 7.4 K of the well-mixed closed box and ends 1.7 K above the exact end state of adiabatic evaporation (451.1 K); the last droplets, in the vapor-rich clusters, evaporate more slowly than in the well-mixed box.</figcaption>
 </figure>
 
 <figure markdown>
