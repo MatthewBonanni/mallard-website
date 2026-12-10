@@ -254,12 +254,15 @@ def spack_variants(package, text, missing):
 
 
 def spack_method(quick, text, package, missing):
-    block = quick_block(quick, r"git clone [^\n]*spack", "Spack", missing)
-    if not block or not missing.need(re.search(r"^spack install mallard\b", block, re.M),
-                                     "'spack install mallard' in the Quick start's Spack block"):
+    """The Quick start's Spack block, with the install line built from the variants. Setting up
+    Spack is Spack's own guide, which the note links, as the Quick start does."""
+    block = quick_block(quick, r"spack install mallard\b", "Spack", missing)
+    setup = re.search(r"\[Spack set up\]\((https://spack\.readthedocs\.io/[^)\s]+)\)", quick)
+    missing.need(setup, "the Quick start's link to Spack's getting started guide ([Spack set up](https://spack.readthedocs.io/...))")
+    if not block or not setup:
         return None
     lines = block.split("\n")
-    i = next(k for k, line in enumerate(lines) if line.startswith("spack install mallard"))
+    missing.need(all(line.startswith("spack ") for line in lines), "only spack commands in the Quick start's Spack block")
     spack = text.split("## Spack", 1)[-1]
     missing.need(re.search(r"^spack install mallard \+cuda cuda_arch=80 +# NVIDIA A100 \(90: H100\)$", spack, re.M),
                  "the Spack line for an A100 (+cuda cuda_arch=80, 90: H100)")
@@ -270,8 +273,8 @@ def spack_method(quick, text, package, missing):
     variants = spack_variants(package, text, missing)
     if variants is None:
         return None
-    return {"before": lines[:i], "after": lines[i + 1:], "anchor": "#spack",
-            "note": "Already have Spack? Skip the first line. Needs GCC 15 or newer: "
+    return {"before": [], "after": lines[1:], "anchor": "#spack",
+            "note": f'Needs Spack: <a href="{setup.group(1)}">getting started</a>. Needs GCC 15 or newer: '
                     '<a href="../docs/installation/#spack">Spack</a> builds one with <code>spack install gcc@15</code>.',
             "machine": ALL, **variants}
 
