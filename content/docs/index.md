@@ -1,17 +1,12 @@
 ---
 title: Get started
-description: "Get started with Mallard: install it in one command, run a first case, the tutorial path, and where the user guide, validation, theory and reference live."
+description: "Get started with Mallard: installation in one command, the tutorial path, and where the user guide, validation, theory and reference live."
 ---
 
 # Get started
 
 Mallard is a high-order finite volume solver for compressible, viscous and
 reacting flows on unstructured meshes, on CPUs and GPUs.
-
-## Quick start
-
-1. **Install**: `uv tool install mallard-solver`, or [pick your machine](installation.md) (clusters, GPUs, Spack).
-2. **Run your first simulation**: [Tutorial 1](tutorials/first_simulation.md).
 
 ## The documentation
 
@@ -21,7 +16,7 @@ reacting flows on unstructured meshes, on CPUs and GPUs.
 
     ---
 
-    - [Installation](installation.md): one command with uv, Spack on clusters, portable Linux binaries, builds from source for CPUs, NVIDIA and AMD GPUs and MPI, and containers
+    - [Installation](installation.md): one command with uv, Spack on clusters, portable binaries, source, containers
     - [Tutorials](tutorials/index.md): a numbered path from the Sod shock tube to multi-GPU LES and clusters
 
 -   :material-book-open-variant:{ .lg .middle } __User guide__
