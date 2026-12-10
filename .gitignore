@@ -17,6 +17,8 @@ content/docs/tutorials/
 content/docs/images/
 content/docs/references.md
 content/images/
+# The install picker, from docs/installation.md (install_picker.py)
+content/install.md
 .preview/
 mkdocs.build.yml
 __pycache__/

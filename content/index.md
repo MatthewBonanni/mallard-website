@@ -36,7 +36,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
     - Rusanov, HLL, HLLC, Roe, and RHLL Riemann solvers, with a low-Mach correction
     - Explicit Runge–Kutta with a fixed CFL number or error-controlled steps
 
-    [Numerics guide](docs/guide/numerics.md) · [Numerical methods](docs/numerics/overview.md) · [What's original in Mallard](docs/numerics/originality.md)
+    [Numerics guide](docs/guide/numerics.md) · [Numerical studies](docs/numerics/overview.md) · [What's original in Mallard](docs/numerics/originality.md)
 
 -   :material-water:{ .lg .middle } __Physics__
 
@@ -202,7 +202,7 @@ cd examples/sod && ../../build/src/mallard -i input.toml
 
 This builds Mallard for CPUs and runs the Sod shock tube in about a second.
 
-To skip the build, use a container (`ghcr.io/matthewbonanni/mallard`, or `:cuda` for NVIDIA GPUs; Docker, Apptainer, or Kubernetes), a [portable Linux binary](docs/installation.md#portable-binaries) (CPU only, from 0.11.0, with MPICH or Open MPI), or [Spack](https://spack.io). [Installation](docs/installation.md) covers these, GPU and MPI builds, every CMake option, and the [supported platforms](docs/installation.md#supported-platforms).
+To skip the build, use a container (`ghcr.io/matthewbonanni/mallard`, or `:cuda` for NVIDIA GPUs; Docker, Apptainer, or Kubernetes), a [portable Linux binary](docs/installation.md#portable-binaries) (CPU only, from 0.11.0, with MPICH or Open MPI), or [Spack](https://spack.io). The [install picker](install.md) gives the commands for your machine; [Installation](docs/installation.md) covers these, GPU and MPI builds, every CMake option, and the [supported platforms](docs/installation.md#supported-platforms).
 
 `mallard list templates` lists ready-to-run cases; `mallard new cylinder` creates one with its mesh, run, and plot scripts. `mallard check input.toml` checks a case before a long run, and `mallard ctl <run-dir> status|stop` steers it while it runs. [First simulation](docs/tutorials/first_simulation.md) walks through the input, the output, and the comparison with the exact solution; the [tutorials](docs/tutorials/index.md) continue from there.
 

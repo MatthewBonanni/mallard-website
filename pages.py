@@ -27,6 +27,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from install_picker import picker
+
 SITE = "https://matthewbonanni.github.io/mallard/"
 GITHUB = "https://github.com/MatthewBonanni/mallard/"
 
@@ -65,7 +67,7 @@ DESCRIPTIONS = {
     "guide/running.md": "Controlling a running Mallard job with signals and mallard ctl, MPI launchers and Slurm, divergence, and Kubernetes Jobs and MPIJobs.",
     "guide/validation.md": "Rerun any of Mallard's published validation results with mallard validate: the runs, post-processing and comparison with the reference, PASS or FAIL, with a report of the provenance.",
     "guide/performance.md": "Measured throughput of Mallard on CPUs and A100 GPUs: the flow solver, 3D TENO-E setup and memory, reacting mixtures and chemistry.",
-    "numerics/overview.md": "Mallard's numerical methods: finite volume discretization, time step, reconstruction, Riemann solvers, boundary conditions and viscous fluxes.",
+    "numerics/overview.md": "Measurements of Mallard's numerical methods: time-step limits, time integrators, stationary shocks on cell faces, the low-Mach correction and known limitations.",
     "numerics/teno_e.md": "How Mallard implements TENO-E reconstruction of orders 3 to 6 on unstructured 2D and 3D meshes.",
     "numerics/particles.md": "How Mallard discretizes Lagrangian particles: the gas at a particle from TENO-E, location, exponential integration, bounces, migration and determinism.",
     "numerics/originality.md": "Which parts of Mallard's numerics are its own and which are published methods, with the closest prior work and the evidence.",
@@ -97,6 +99,10 @@ GENERATED = ["input.md", "examples.md", "installation.md", "contributing.md", "t
              "theory", "verification", "verification.md", "tutorials", "images"]
 
 REPO_FILES = set()
+
+SPACK_PACKAGE = "spack/spack_repo/mallard/packages/mallard/package.py"
+PICKER_LINK = ('!!! tip "One command for your machine"\n\n    The [install picker](../install.md) gives the commands '
+               "for your machine, hardware and way to install, with every Spack variant and CMake option.\n\n")
 
 LINK = re.compile(r"(!?\[[^\]]*\])\(([^)\s]+)((?: +\"[^\"]*\")?)\)")
 
@@ -203,8 +209,17 @@ def main():
         # A wrapped line that starts with "#434" is prose on GitHub but a heading to Python-Markdown
         return outside_code(text, lambda t: HASH_LINE.sub(r"\\#", LINK.sub(fix, t)))
 
+    # The install picker (install.md) of the root site, for the latest release
+    release = os.environ.get("MALLARD_RELEASE")
+    (content / "install.md").unlink(missing_ok=True)
+    if release:
+        package = subprocess.run(["git", "-C", checkout, "show", f"{docs_ref}:{SPACK_PACKAGE}"], check=True,
+                                 capture_output=True, text=True).stdout
+        (content / "install.md").write_text(picker(pages["installation.md"][1], package, release))
     for page, (repo_path, text) in pages.items():
         text = rewrite(page, repo_path, text)
+        if page == "installation.md" and release:
+            text = re.sub(r"^# .*\n", lambda m: m.group(0) + "\n" + PICKER_LINK, text, count=1, flags=re.M)
         if not text.startswith("---"):
             front = f"description: {json.dumps(DESCRIPTIONS[page])}\n" if page in DESCRIPTIONS else ""
             if page == "input.md":

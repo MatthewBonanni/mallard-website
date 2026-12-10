@@ -8,7 +8,7 @@
 build.sh copies mkdocs.yml, pages.py, hooks/, overrides/, data/ and content's assets/,
 docs/ and examples.json into COPY; this script points the copy's site at OUT_DIR
 (out/v0.9.0) and its site URL at PATH (v0.9.0/), and makes the pages it leaves out
-(home, gallery, validation, API reference), which only the root site (main) has, links
+(home, gallery, validation, install picker, API reference), which only the root site (main) has, links
 to the root's.
 """
 import re
@@ -41,7 +41,7 @@ def main():
     site = re.search(r"^site_url: (\S+)$", config, re.M).group(1)
     config = config.replace(f"site_url: {site}", f"site_url: {site}{path}", 1)
     config = re.sub(r"^site_dir: .*$", f"site_dir: {out}", config, flags=re.M)
-    for page, url in (("index.md", ""), ("validation.md", "validation/"), ("gallery.md", "gallery/"),
+    for page, url in (("index.md", ""), ("validation.md", "validation/"), ("gallery.md", "gallery/"), ("install.md", "install/"),
                       ("docs/api/index.html", "docs/api/")):
         config = re.sub(rf"^( *- [^:\n]+: ){re.escape(page)}$", rf"\g<1>{site}{url}", config, flags=re.M)
     config = config.replace("      redirect_maps:\n", "      redirect_maps:\n        index.md: docs/index.md\n", 1)
