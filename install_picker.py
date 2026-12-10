@@ -23,7 +23,7 @@ import re
 
 ROWS = [
     {"id": "product", "label": "Install", "options": [
-        ["everything", "Everything (recommended)"], ["solver", "Solver"], ["gui", "GUI app"], ["api", "Python API"]]},
+        ["solver", "Solver"], ["everything", "Everything"], ["gui", "GUI app"], ["api", "Python API"]]},
     {"id": "machine", "label": "Machine", "options": [
         ["linux", "Linux"], ["macos", "macOS"], ["wsl", "Windows (WSL)"], ["cluster", "Cluster or supercomputer"]]},
     {"id": "hw", "label": "Hardware", "options": [
@@ -393,8 +393,9 @@ def picker(text, package, version):
     keep = {"product": products, "method": methods}
     data["rows"] = [dict(r, options=[o for o in r["options"] if o[0] in keep.get(r["id"], [o[0]])]) for r in ROWS]
     blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
-    first = next((e for e in data["entries"] if e["when"]["product"][0] == data["rows"][0]["options"][0][0]),
-                 data["entries"][0])
+    order = [o[0] for o in data["rows"][-1]["options"]]
+    first = min(data["entries"], key=lambda e: (e["when"]["product"][0] != data["rows"][0]["options"][0][0],
+                                                order.index(e["when"].get("method", [order[0]])[0])))
     return f"""<div class="mallard-install" markdown>
 
 <p class="mallard-install__fallback">The picker needs JavaScript. The <a href="#quick-start">Quick start</a>
