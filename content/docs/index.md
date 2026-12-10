@@ -1,6 +1,6 @@
 ---
 title: Get started
-description: "Get started with Mallard: a first run in three commands, installation, the tutorial path, and where the user guide, validation, theory and reference live."
+description: "Get started with Mallard: install it in one command, run a first case, the tutorial path, and where the user guide, validation, theory and reference live."
 ---
 
 # Get started
@@ -10,22 +10,8 @@ reacting flows on unstructured meshes, on CPUs and GPUs.
 
 ## Quick start
 
-Build Mallard on a CPU and run a first case in three commands (GCC 15, Clang 22 or
-Apple Clang 21 or newer, CMake 4.2 or newer and git are all it needs; see
-[supported platforms](guide/support.md)):
-
-```bash
-git clone --recursive https://github.com/MatthewBonanni/mallard.git && cd mallard
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DUSE_SYSTEM_KOKKOS=OFF -DKokkos_ENABLE_THREADS=ON && cmake --build build -j
-cd examples/sod && ../../build/src/mallard -i input.toml
-```
-
-The last line runs the Sod shock tube in about a second and writes `solut/sod.pvd`,
-which ParaView opens. `build/src/mallard list templates` lists ready-to-run cases
-to copy (`mallard new cylinder` creates one with its mesh, run and post-processing
-scripts). Containers (Docker, Apptainer), portable Linux binaries (CPU only, 0.11.0 and newer; no compiling), Spack, GPU builds (CUDA, HIP), MPI and the other options are in
-[Installation](installation.md); the [tutorials](tutorials/index.md) then take
-you from this first run to multi-GPU LES, one step at a time.
+1. **Install**: `uv tool install mallard-solver`, or [pick your machine](installation.md) (clusters, GPUs, Spack).
+2. **Run your first simulation**: [Tutorial 1](tutorials/first_simulation.md).
 
 ## The documentation
 
@@ -35,7 +21,7 @@ you from this first run to multi-GPU LES, one step at a time.
 
     ---
 
-    - [Installation](installation.md): containers (Docker, Apptainer), portable Linux binaries, Spack, and CMake builds for CPUs, NVIDIA and AMD GPUs, MPI
+    - [Installation](installation.md): one command with uv, Spack on clusters, portable Linux binaries, builds from source for CPUs, NVIDIA and AMD GPUs and MPI, and containers
     - [Tutorials](tutorials/index.md): a numbered path from the Sod shock tube to multi-GPU LES and clusters
 
 -   :material-book-open-variant:{ .lg .middle } __User guide__

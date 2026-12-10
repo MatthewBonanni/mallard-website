@@ -38,7 +38,7 @@ DESCRIPTIONS = {
     "examples.md": "Mallard's example cases by topic, from the Sod shock tube to turbulent flames, with their cost, setup and results.",
     "contributing.md": "How changes to Mallard land: reporting bugs, building and testing, code style, adding a feature end to end, pull requests and CI.",
     "tools.md": "The Python scripts that come with Mallard: readers, plots, mesh generators, initial states, references and analyses.",
-    "guide/quick_start.md": "Build Mallard and run a first case in three commands, then where to go next.",
+    "guide/quick_start.md": "Install Mallard in one command and run a first case, then where to go next.",
     "tutorials/first_simulation.md": "Build Mallard, run the Sod shock tube, compare with the exact solution, then move to 2D and 3D cases.",
     "tutorials/wedge.md": "An oblique shock on an 8 degree ramp: a generated mesh, boundary conditions, a line probe, ParaView, against theory.",
     "tutorials/cylinder.md": "Vortex shedding behind a cylinder at Re = 100: a Gmsh mesh, viscous flow, wall forces, Strouhal number.",
