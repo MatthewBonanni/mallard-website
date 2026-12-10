@@ -25,7 +25,7 @@ ROWS = [
     {"id": "product", "label": "Install", "options": [
         ["solver", "Solver"], ["everything", "Everything"], ["gui", "GUI app"], ["api", "Python API"]]},
     {"id": "machine", "label": "Machine", "options": [
-        ["linux", "Linux"], ["macos", "macOS"], ["wsl", "Windows (WSL)"], ["cluster", "Cluster or supercomputer"]]},
+        ["cluster", "Cluster or supercomputer"], ["linux", "Linux"], ["macos", "macOS"], ["wsl", "Windows (WSL)"]]},
     {"id": "hw", "label": "Hardware", "options": [
         ["cpu", "CPU"], ["nvidia", "NVIDIA GPU"], ["amd", "AMD GPU"], ["intel", "Intel GPU"]]},
     {"id": "method", "label": "Install with", "options": [
@@ -35,6 +35,7 @@ ROWS = [
 
 LINUX = ["linux", "wsl", "cluster"]
 ALL = ["linux", "macos", "wsl", "cluster"]
+DESKTOP = ["linux", "macos", "wsl"]   # the GUI, and everything with it, are for a machine of your own
 
 # What each product or way to install puts on the machine, shown above its commands
 INSTALLS = {"everything": "solver + Python API + GUI", "gui": "GUI app", "api": "Python API",
@@ -198,10 +199,10 @@ def enumerated(quick, text, version, missing):
     everything = quick_block(quick, r'^uv tool install "mallard-solver\[gui\]"', "everything", missing, optional=True)
     if everything:
         cuda = '"mallard-solver[gui,cuda]"'
-        add(uncomment(everything), "pip", "#everything", needs_uv, product="everything", machine=ALL, hw="cpu")
+        add(uncomment(everything), "pip", "#everything", needs_uv, product="everything", machine=DESKTOP, hw="cpu")
         if cuda in everything:
             add(uncomment(everything).replace('"mallard-solver[gui]"', cuda, 1), "pip", "#everything", needs_uv,
-                product="everything", machine=LINUX, hw="nvidia")
+                product="everything", machine=["linux", "wsl"], hw="nvidia")
     gui = quick_block(quick, r"^uv tool install mallard-gui$", "the desktop app", missing, optional=True, anywhere=True)
     if gui:
         needs = (' The app drives a Mallard solver install and needs one: <a href="?product=solver" data-product="solver">'
@@ -213,11 +214,11 @@ def enumerated(quick, text, version, missing):
                 f'<strong>Download: <a href="{url}">{label}</a></strong>, or install it from a terminal ({needs_uv[:-1]}).'
                 + needs, product="gui", machine=GUI_MACHINE[os_])
         missing.need(found == set(GUI_MACHINE), "the desktop app's download links for macOS, Linux and Windows")
-        add(gui, "gui", "#the-desktop-app", f"From a terminal, in your browser. {needs_uv}" + needs,
-            product="gui", machine=["cluster"])
     add(quick_block(quick, r"^uv pip install mallard-python$", "the Python API", missing, optional=True),
         "api", "#the-python-api", "In a Python project (3.10 or newer), to read Mallard's output into numpy arrays "
-        f"and script post-processing. {needs_uv}", product="api", machine=ALL)
+        "and script post-processing; the wheel carries Mallard's reader library. With Mallard installed (Spack, a "
+        "module, a source build), it uses that install's library, next to <code>mallard</code> on "
+        f"<code>PATH</code>. {needs_uv}", product="api", machine=ALL)
     return out
 
 

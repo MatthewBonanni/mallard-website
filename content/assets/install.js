@@ -27,14 +27,14 @@
   var params = new URLSearchParams(location.search);
   var sel = {}, adv = {};
   params.forEach(function (v, k) { (KEYS.indexOf(k) >= 0 ? sel : adv)[k] = v; });
-  if (!sel.machine) {
-    var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-    if (/mac/i.test(platform)) sel.machine = "macos";
-    else if (/win/i.test(platform)) sel.machine = "wsl";
-  }
+  // Defaults until the visitor (or the link) picks: the solver on a cluster with Spack; everything else on
+  // this machine's OS, with uv
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  var thisOS = /mac/i.test(platform) ? "macos" : /win/i.test(platform) ? "wsl" : "linux";
+  var chosen = { machine: sel.machine, method: sel.method };   // what the visitor or the link picked
   var moreOpen = Object.keys(adv).length > 0;
   var touched = false;   // the URL records the choices once the visitor makes one
-  var detected = !params.get("machine");
+  var detected = !params.get("machine") && !!params.get("method");
 
   if (sel.method && !sel.product) sel.product = "solver";
   var head = el("p", "mallard-install__head", "Install Mallard " + data.version + ": pick what you want, then copy the commands.");
@@ -87,6 +87,7 @@
       if (!ok) { b.disabled = true; b.title = "Not available with these choices"; }
       b.addEventListener("click", function () {
         sel[id] = o[0];
+        chosen[id] = o[0];
         touched = true;
         render();
         var again = form.querySelector('button[data-row="' + id + '"][data-value="' + o[0] + '"]');
@@ -253,16 +254,22 @@
     if (detected && sel.method && solver) {
       // A link that names the way to install but not the machine: this machine if it has it, else the first that does
       detected = false;
-      var guess = sel.machine;
+      var guess = thisOS;
       sel.hw = sel.hw || "cpu";
       var found = (guess ? [guess] : []).concat(ids(ROW.machine.options)).some(function (m) {
         sel.machine = m;
         return methodAvailable(sel.method);
       });
       if (!found) sel.machine = guess;
+      chosen.machine = sel.machine;
     }
+    sel.machine = chosen.machine || (solver ? "cluster" : thisOS);
+    var machines = ids(ROW.machine.options).filter(function (m) {
+      return solver || data.entries.some(function (e) { return matches(e, "product", sel.product) && matches(e, "machine", m); });
+    });
+    if (machines.indexOf(sel.machine) < 0) sel.machine = machines.indexOf(thisOS) >= 0 ? thisOS : machines[0];
     // The Python API is the same everywhere: no machine, hardware or way to install to pick
-    if (sel.product !== "api") row("machine", ROW.machine.label, ROW.machine.options, ids(ROW.machine.options), true);
+    if (sel.product !== "api") row("machine", ROW.machine.label, ROW.machine.options.filter(function (o) { return machines.indexOf(o[0]) >= 0; }), machines, true);
     var plat = sel.machine === "macos" ? "macos" : "linux";
     if (solver || sel.product === "everything") {
       var hws = ids(ROW.hw.options).filter(hwAvailable);
@@ -271,6 +278,8 @@
     var out;
     if (solver) {
       var methods = ids(ROW.method.options).filter(methodAvailable);
+      sel.method = methods.indexOf(chosen.method) >= 0 ? chosen.method
+                 : sel.machine === "cluster" && methods.indexOf("spack") >= 0 ? "spack" : methods[0];
       row("method", ROW.method.label, ROW.method.options, methods, true);
     }
     if (solver && (sel.method === "spack" || sel.method === "source")) {
