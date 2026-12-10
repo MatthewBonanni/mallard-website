@@ -62,8 +62,10 @@ assemble() {
     python3 "$1/pages.py" "$docsrc" "$1" "$2" "$3" "$src"
 }
 
-# Site: main
+# Site: main, with the install picker of the installation page (install_picker.py) for the latest release
+export MALLARD_RELEASE="$version"
 assemble "$here" "$main_ref" "$main_ref"
+unset MALLARD_RELEASE
 # Not --quiet: it hides the warnings that --strict turns into errors
 (cd "$here" && MALLARD_VERSION="$version" MALLARD_VERSIONS="$versions" MALLARD_CURRENT_VERSION="main" \
     mkdocs build --strict -f mkdocs.build.yml)
@@ -73,7 +75,7 @@ for tag in ${releases[@]+"${releases[@]}"}; do
     echo "Documentation of $tag under $tag/"
     rel="$work/site-$tag"
     mkdir -p "$rel/content"
-    cp -R "$here/mkdocs.yml" "$here/pages.py" "$here/hooks" "$here/overrides" "$here/data" "$here/design" "$here/errata" "$rel/"
+    cp -R "$here/mkdocs.yml" "$here/pages.py" "$here/install_picker.py" "$here/hooks" "$here/overrides" "$here/data" "$here/design" "$here/errata" "$rel/"
     cp -R "$here/content/assets" "$here/content/examples.json" "$rel/content/"
     # the tracked pages of content/docs (the landing page, the dashboard), not the generated ones
     (cd "$here" && git ls-files content/docs | tar -cf - -T -) | tar -xf - -C "$rel"

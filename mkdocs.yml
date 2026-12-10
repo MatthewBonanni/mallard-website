@@ -61,6 +61,8 @@ extra_javascript:
     defer: true
   - path: assets/source.js
     defer: true
+  - path: assets/install.js
+    defer: true
   # Math (pymdownx.arithmatex): the configuration, which loads MathJax only on pages with math.
   # Served from the site: build.sh puts MathJax 3.2.2 (npm, pinned hash) in out/assets/mathjax
   - assets/mathjax.js
@@ -118,6 +120,7 @@ nav:
   - Home: index.md
   - Get started:
       - docs/index.md
+      - Install picker: install.md
       - Installation: docs/installation.md
       # The pages of docs/tutorials/: the index, then the path numbered in its table's order (pages.py)
       - TUTORIALS

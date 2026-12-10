@@ -577,3 +577,70 @@ body { font-feature-settings: var(--m-font-features); -webkit-font-smoothing: an
 .md-version__item.mallard-version__note {
   padding: 0.3rem 0.6rem; font-size: 0.6rem; line-height: 1.35; color: var(--md-default-fg-color--light); max-width: 12rem; white-space: normal;
 }
+
+/* Install page: the install picker (assets/install.js) */
+.md-typeset .mallard-install {
+  border: 1px solid var(--m-border); border-radius: var(--m-radius-lg); background: var(--m-surface);
+  padding: var(--m-space-4) var(--m-space-5); margin: 0 0 var(--m-space-6);
+}
+.md-typeset .mallard-install:not(.is-ready) .highlight { display: none; }
+.md-typeset .mallard-install__fallback { margin: 0; }
+.md-typeset .mallard-install__head { margin: 0 0 var(--m-space-3); font-size: 0.7rem; color: var(--m-text-muted); }
+.md-typeset .mallard-install__rows { display: grid; gap: var(--m-space-2); }
+.md-typeset .mallard-install__row {
+  display: grid; grid-template-columns: 7rem 1fr; gap: var(--m-space-3); align-items: start;
+}
+.md-typeset .mallard-install__label {
+  font-size: 0.6rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--m-text-muted); padding-top: 0.45rem;
+}
+.md-typeset .mallard-install__options {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--m-space-2);
+}
+.md-typeset .mallard-install__options button {
+  font: inherit; font-size: 0.7rem; line-height: 1.3; padding: 0.4rem 0.6rem; cursor: pointer; text-align: center;
+  border: 1px solid var(--m-border-strong); border-radius: var(--m-radius-md); background: var(--m-bg);
+  color: var(--m-text); transition: border-color 0.12s, background-color 0.12s;
+}
+.md-typeset .mallard-install__options button:hover:not(:disabled) { border-color: var(--m-accent); }
+.md-typeset .mallard-install__options button[aria-checked="true"] {
+  background: var(--m-accent); border-color: var(--m-accent); color: var(--m-on-accent); font-weight: 600;
+}
+.md-typeset .mallard-install__options button:disabled {
+  cursor: not-allowed; color: var(--m-text-muted); background: transparent; border-style: dashed; opacity: 0.6;
+}
+.md-typeset .mallard-install__more { margin: var(--m-space-3) 0 0; border: 0; border-left: 0; background: none; font-size: inherit; }
+.md-typeset .mallard-install__more[hidden] { display: none; }
+.md-typeset .mallard-install__more > summary {
+  display: inline-block; padding: 0.2rem 0; font-size: 0.7rem; font-weight: 600; color: var(--m-accent);
+  cursor: pointer; list-style: none;
+}
+.md-typeset .mallard-install__more > summary::-webkit-details-marker { display: none; }
+.md-typeset .mallard-install__more > summary::before { display: none; }
+.md-typeset .mallard-install__more > summary::after {
+  content: "+"; position: static; display: inline-block; margin-left: 0.35rem; width: auto; height: auto;
+  background: none; -webkit-mask: none; mask: none; transform: none; font-weight: 600;
+}
+.md-typeset .mallard-install__more[open] > summary::after { content: "\2212"; transform: none; }
+.md-typeset .mallard-install__grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--m-space-2) var(--m-space-4);
+  padding: var(--m-space-3) 0 0 7rem;
+}
+.md-typeset .mallard-install__opt {
+  display: flex; align-items: center; gap: 0.4rem; font-size: 0.68rem; color: var(--m-text); cursor: pointer; min-width: 0;
+}
+.md-typeset .mallard-install__opt select {
+  font: inherit; margin-left: auto; padding: 0.15rem 0.3rem; border: 1px solid var(--m-border-strong);
+  border-radius: var(--m-radius-sm); background: var(--m-bg); color: var(--m-text); max-width: 60%;
+}
+.md-typeset .mallard-install__opt input { accent-color: var(--m-accent); margin: 0; }
+.md-typeset .mallard-install__opt.is-disabled { color: var(--m-text-muted); cursor: not-allowed; }
+.md-typeset .mallard-install .highlight { margin: var(--m-space-4) 0 0; }
+.md-typeset .mallard-install pre { margin: 0; }
+.md-typeset .mallard-install pre > code { background: var(--m-code-bg); }
+.md-typeset .mallard-install__note { margin: var(--m-space-3) 0 0; font-size: 0.7rem; color: var(--m-text-muted); }
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .mallard-install__row { grid-template-columns: 1fr; gap: var(--m-space-1); }
+  .md-typeset .mallard-install__label { padding-top: 0; }
+  .md-typeset .mallard-install__grid { padding-left: 0; }
+}
