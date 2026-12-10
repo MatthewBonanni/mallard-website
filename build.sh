@@ -77,11 +77,10 @@ for tag in ${releases[@]+"${releases[@]}"}; do
     mkdir -p "$rel/content"
     cp -R "$here/mkdocs.yml" "$here/pages.py" "$here/install_picker.py" "$here/hooks" "$here/overrides" "$here/data" "$here/design" "$here/errata" "$rel/"
     cp -R "$here/content/assets" "$here/content/examples.json" "$rel/content/"
-    # the tracked pages of content/docs (the landing page, the dashboard), not the generated ones
+    # the tracked pages of content/docs (the dashboard, the builder), not the generated ones
     (cd "$here" && git ls-files content/docs | tar -cf - -T -) | tar -xf - -C "$rel"
     python3 "$here/devsite.py" "$rel" "$here/out/$tag" "$tag/"
     assemble "$rel" "$tag" "$tag"
-    python3 "$here/devsite.py" --landing "$rel"
     (cd "$rel" && MALLARD_VERSION="${tag#v}" MALLARD_VERSIONS="$versions" MALLARD_CURRENT_VERSION="${tag#v}" \
         mkdocs build --strict -f mkdocs.build.yml)
 done

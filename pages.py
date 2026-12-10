@@ -38,7 +38,6 @@ DESCRIPTIONS = {
     "examples.md": "Mallard's example cases by topic, from the Sod shock tube to turbulent flames, with their cost, setup and results.",
     "contributing.md": "How changes to Mallard land: reporting bugs, building and testing, code style, adding a feature end to end, pull requests and CI.",
     "tools.md": "The Python scripts that come with Mallard: readers, plots, mesh generators, initial states, references and analyses.",
-    "guide/quick_start.md": "Install Mallard in one command and run a first case, then where to go next.",
     "tutorials/first_simulation.md": "Build Mallard, run the Sod shock tube, compare with the exact solution, then move to 2D and 3D cases.",
     "tutorials/wedge.md": "An oblique shock on an 8 degree ramp: a generated mesh, boundary conditions, a line probe, ParaView, against theory.",
     "tutorials/cylinder.md": "Vortex shedding behind a cylinder at Re = 100: a Gmsh mesh, viscous flow, wall forces, Strouhal number.",
@@ -474,7 +473,7 @@ def write_nav(site, docs, pages):
         t = re.sub(r",? *issue #\d+$", "", re.sub(r"^Design( note)?: *", "", title(rel)))
         lines.append(f'"{t[0].upper() + t[1:]}": docs/{rel}')
     config = fill("DESIGN_NOTES", lines)
-    for rel in sorted(p for p in pages if p.startswith("guide/") and p not in listed and p != "guide/quick_start.md"):
+    for rel in sorted(p for p in pages if p.startswith("guide/") and p not in listed):
         print(f"warning: {rel} is not in the nav of mkdocs.yml")
     index = pages.get("tutorials/index.md", ("", ""))[1]
     path = [(n, posixpath.normpath(posixpath.join("tutorials", t)))

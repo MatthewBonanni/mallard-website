@@ -648,3 +648,4 @@ body { font-feature-settings: var(--m-font-features); -webkit-font-smoothing: an
   .md-typeset .mallard-install__label { padding-top: 0; }
   .md-typeset .mallard-install__grid { padding-left: 0; }
 }
+.md-header__title .mallard-header__home { color: inherit; display: block; }
