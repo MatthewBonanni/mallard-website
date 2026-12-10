@@ -1,34 +1,49 @@
-"""The install picker (content/install.md, drawn by content/assets/install.js): the visitor picks a
-machine, hardware and way to install, and gets one block of commands.
+"""The install picker, at the top of the installation page (drawn by content/assets/install.js): the
+visitor picks what to install, a machine, hardware and way to install, and gets one block of commands.
+install/ redirects to it, with its query string.
 
 Everything it offers comes from Mallard's own files at build time:
 
 - the commands: the blocks of the Quick start of docs/installation.md, with only the substitutions
-  the guide names (the release, an MPI family, an architecture, the CUDA image);
+  the guide names (the release, an MPI family, an architecture, the CUDA image), and the desktop
+  app's download links;
 - Spack's choices: the variants and conflicts of spack/spack_repo/mallard/packages/mallard/package.py,
   checked against the variant table of the guide;
 - the source build's choices: the CMake option table of the guide.
 
 What the picker needs and the guide or the package no longer has fails the build, and so does a
 variant, conflict or CMake option the picker does not know yet. A way to install the guide does
-not document yet (the PyPI wheels) is left out until its Quick start block exists.
+not document yet (the PyPI wheels, the desktop app, the Python API alone) is left out until its
+Quick start block exists. Setting up a third-party tool (uv, Spack, Docker) is never shown, only
+linked.
 """
 import ast
 import json
 import re
 
 ROWS = [
+    {"id": "product", "label": "Install", "options": [
+        ["everything", "Everything (recommended)"], ["solver", "Solver"], ["gui", "GUI app"], ["api", "Python API"]]},
     {"id": "machine", "label": "Machine", "options": [
         ["linux", "Linux"], ["macos", "macOS"], ["wsl", "Windows (WSL)"], ["cluster", "Cluster or supercomputer"]]},
     {"id": "hw", "label": "Hardware", "options": [
         ["cpu", "CPU"], ["nvidia", "NVIDIA GPU"], ["amd", "AMD GPU"], ["intel", "Intel GPU"]]},
     {"id": "method", "label": "Install with", "options": [
-        ["container", "Container"], ["binary", "Portable binary"], ["spack", "Spack"], ["pip", "pip / uv"],
-        ["source", "From source"]]},
+        ["pip", "uv / pip"], ["spack", "Spack"], ["binary", "Portable binary"], ["source", "From source"],
+        ["container", "Container"]]},
 ]
 
 LINUX = ["linux", "wsl", "cluster"]
 ALL = ["linux", "macos", "wsl", "cluster"]
+
+# What each product or way to install puts on the machine, shown above its commands
+INSTALLS = {"everything": "solver + Python API + GUI", "gui": "GUI app", "api": "Python API",
+            "pip": "solver + Python API", "spack": "solver + Python API", "binary": "solver",
+            "source": "solver", "container": "solver + Python API"}
+UV = "https://docs.astral.sh/uv/getting-started/installation/"
+GUI_DOWNLOAD = re.compile(r"\[([^\]]+)\]\((https://github\.com/MatthewBonanni/mallard-gui/releases/latest/download/"
+                          r"Mallard-(macos|linux|windows)-[\w.-]+)\)")
+GUI_MACHINE = {"macos": ["macos"], "linux": ["linux"], "windows": ["wsl"]}
 
 # GPU targets: Spack's cuda_arch / amdgpu_target and Kokkos' architecture option. The guide names
 # the ones marked doc=True; a build fails if it stops naming them.
@@ -131,10 +146,12 @@ def enumerated(quick, text, version, missing):
     """Container, portable binary and pip commands: one per combination of choices."""
     out = []
 
-    def add(cmd, method, anchor, note="", **when):
+    def add(cmd, method, anchor, note="", product="solver", **when):
         if cmd is not None:
-            out.append({"when": {"method": [method], **{k: v if isinstance(v, list) else [v] for k, v in when.items()}},
-                        "cmd": cmd, "anchor": anchor, "note": note})
+            head = {"product": [product]} | ({"method": [method]} if product == "solver" else {})
+            out.append({"when": head | {k: v if isinstance(v, list) else [v] for k, v in when.items()},
+                        "cmd": cmd, "anchor": anchor, "note": note,
+                        "installs": INSTALLS[method if product == "solver" else product]})
 
     docker = quick_block(quick, r"docker run ", "Docker", missing)
     image = "ghcr.io/matthewbonanni/mallard"
@@ -175,13 +192,38 @@ def enumerated(quick, text, version, missing):
                     "launcher (<code>srun</code>, <code>mpiexec</code>).",
                     machine=LINUX, hw="cpu", family=mpi, arch=arch)
 
-    add(quick_block(quick, r"^uv pip install mallard-solver(?=\s|$)", "the CPU wheel", missing, optional=True,
-                    anywhere=True),
-        "pip", "#quick-start", machine=ALL, hw="cpu")
-    add(quick_block(quick, r"^uv pip install \"?mallard-solver\[cuda\]", "the CUDA wheel", missing, optional=True,
-                    anywhere=True),
-        "pip", "#quick-start", machine=LINUX, hw="nvidia")
+    needs_uv = f'Needs <a href="{UV}">uv</a>.'
+    solver = quick_block(quick, r"^uv tool install mallard-solver(?=\s|$)", "the solver's wheel", missing, optional=True)
+    add(solver, "pip", "#pypi", needs_uv, machine=ALL, hw="cpu")
+    everything = quick_block(quick, r'^uv tool install "mallard-solver\[gui\]"', "everything", missing, optional=True)
+    if everything:
+        cuda = '"mallard-solver[gui,cuda]"'
+        add(uncomment(everything), "pip", "#everything", needs_uv, product="everything", machine=ALL, hw="cpu")
+        if cuda in everything:
+            add(uncomment(everything).replace('"mallard-solver[gui]"', cuda, 1), "pip", "#everything", needs_uv,
+                product="everything", machine=LINUX, hw="nvidia")
+    gui = quick_block(quick, r"^uv tool install mallard-gui$", "the desktop app", missing, optional=True, anywhere=True)
+    if gui:
+        needs = (' The app drives a Mallard solver install and needs one: <a href="?product=solver" data-product="solver">'
+                 'install the solver</a> too, here or on a remote machine (the app can install it there).')
+        found = set()
+        for label, url, os_ in GUI_DOWNLOAD.findall(quick):
+            found.add(os_)
+            add(gui, "gui", "#the-desktop-app",
+                f'<strong>Download: <a href="{url}">{label}</a></strong>, or install it from a terminal ({needs_uv[:-1]}).'
+                + needs, product="gui", machine=GUI_MACHINE[os_])
+        missing.need(found == set(GUI_MACHINE), "the desktop app's download links for macOS, Linux and Windows")
+        add(gui, "gui", "#the-desktop-app", f"From a terminal, in your browser. {needs_uv}" + needs,
+            product="gui", machine=["cluster"])
+    add(quick_block(quick, r"^uv pip install mallard-python$", "the Python API", missing, optional=True),
+        "api", "#the-python-api", "In a Python project (3.10 or newer), to read Mallard's output into numpy arrays "
+        f"and script post-processing. {needs_uv}", product="api", machine=ALL)
     return out
+
+
+def uncomment(block):
+    """A block without its trailing # comments, which name the other choices of the picker."""
+    return "\n".join(re.sub(r"\s+# .*$", "", line) for line in block.split("\n"))
 
 
 def spec_value(node):
@@ -273,9 +315,8 @@ def spack_method(quick, text, package, missing):
     variants = spack_variants(package, text, missing)
     if variants is None:
         return None
-    return {"before": [], "after": lines[1:], "anchor": "#spack",
-            "note": f'Needs Spack: <a href="{setup.group(1)}">getting started</a>. Needs GCC 15 or newer: '
-                    '<a href="../docs/installation/#spack">Spack</a> builds one with <code>spack install gcc@15</code>.',
+    return {"before": [], "after": lines[1:], "anchor": "#spack", "installs": INSTALLS["spack"],
+            "note": f'Needs Spack: <a href="{setup.group(1)}">getting started</a>.',
             "machine": ALL, **variants}
 
 
@@ -320,7 +361,7 @@ def source_method(quick, text, missing):
         options.append(o)
     for name in CMAKE:
         missing.need(any(r[0].strip("`") == name for r in rows), f"the CMake option {name} in the guide's table")
-    return {"before": lines[:i], "base": base, "after": lines[i + 1:], "anchor": "#from-source",
+    return {"before": lines[:i], "base": base, "after": lines[i + 1:], "anchor": "#from-source", "installs": INSTALLS["source"],
             "options": options, "machine": ALL,
             "host": [["openmp", "-DKokkos_ENABLE_OPENMP=ON"], ["threads", "-DKokkos_ENABLE_THREADS=ON"],
                      ["serial", "-DKokkos_ENABLE_SERIAL=ON"]],
@@ -331,7 +372,8 @@ def source_method(quick, text, missing):
 
 
 def picker(text, package, version):
-    """content/install.md: the picker, with its data, generated from the guide and the Spack package."""
+    """The picker, with its data, generated from the guide and the Spack package: Markdown for the top of
+    the installation page."""
     missing = Missing()
     quick = section(text, "Quick start")
     missing.need(quick, "a '## Quick start' section")
@@ -346,12 +388,35 @@ def picker(text, package, version):
     if missing:
         raise SystemExit("install picker: Mallard's docs/installation.md or Spack package no longer has\n  "
                          + "\n  ".join(missing))
-    methods = {m for e in data["entries"] for m in e["when"]["method"]} | {"spack", "source"}
-    data["rows"] = [dict(r, options=[o for o in r["options"] if r["id"] != "method" or o[0] in methods]) for r in ROWS]
+    products = {p for e in data["entries"] for p in e["when"]["product"]} | {"solver"}
+    methods = {m for e in data["entries"] for m in e["when"].get("method", [])} | {"spack", "source"}
+    keep = {"product": products, "method": methods}
+    data["rows"] = [dict(r, options=[o for o in r["options"] if o[0] in keep.get(r["id"], [o[0]])]) for r in ROWS]
     blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
-    return f"""---
+    first = next((e for e in data["entries"] if e["when"]["product"][0] == data["rows"][0]["options"][0][0]),
+                 data["entries"][0])
+    return f"""<div class="mallard-install" markdown>
+
+<p class="mallard-install__fallback">The picker needs JavaScript. The <a href="#quick-start">Quick start</a>
+below has the commands for each way to install.</p>
+
+```sh
+{first["cmd"]}
+```
+
+</div>
+
+<script type="application/json" id="mallard-install-data">{blob}</script>
+
+"""
+
+
+def redirect():
+    """install/: the picker's former page, sent to the installation page with its choices."""
+    return """---
 title: Install Mallard
-description: "Pick your machine, hardware and way to install, and copy the commands: Mallard {version} in a container, as a portable binary, with Spack or from source."
+search:
+  exclude: true
 hide:
   - navigation
   - toc
@@ -359,24 +424,7 @@ hide:
 
 # Install Mallard
 
-<div class="mallard-install" markdown>
+<script>location.replace("../docs/installation/" + location.search + location.hash);</script>
 
-<p class="mallard-install__fallback">The picker needs JavaScript. The
-<a href="../docs/installation/">installation guide</a> has every command: a
-<a href="../docs/installation/#container">container</a>, the
-<a href="../docs/installation/#portable-binaries">portable binaries</a>,
-<a href="../docs/installation/#spack">Spack</a>, or a build
-<a href="../docs/installation/#from-source">from source</a>.</p>
-
-```sh
-{data["entries"][0]["cmd"]}
-```
-
-</div>
-
-<script type="application/json" id="mallard-install-data">{blob}</script>
-
-Then check the install with `mallard install verify`, and run a first case with the
-[tutorials](docs/tutorials/index.md). The [installation guide](docs/installation.md) explains every
-way to install, the [supported platforms](docs/installation.md#supported-platforms) and every option.
+The install picker is at the top of the [installation guide](docs/installation.md).
 """

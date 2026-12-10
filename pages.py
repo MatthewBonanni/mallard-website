@@ -27,7 +27,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from install_picker import picker
+from install_picker import picker, redirect
 
 SITE = "https://matthewbonanni.github.io/mallard/"
 GITHUB = "https://github.com/MatthewBonanni/mallard/"
@@ -101,8 +101,6 @@ GENERATED = ["input.md", "examples.md", "installation.md", "contributing.md", "t
 REPO_FILES = set()
 
 SPACK_PACKAGE = "spack/spack_repo/mallard/packages/mallard/package.py"
-PICKER_LINK = ('!!! tip "One command for your machine"\n\n    The [install picker](../install.md) gives the commands '
-               "for your machine, hardware and way to install, with every Spack variant and CMake option.\n\n")
 
 LINK = re.compile(r"(!?\[[^\]]*\])\(([^)\s]+)((?: +\"[^\"]*\")?)\)")
 
@@ -209,17 +207,20 @@ def main():
         # A wrapped line that starts with "#434" is prose on GitHub but a heading to Python-Markdown
         return outside_code(text, lambda t: HASH_LINE.sub(r"\\#", LINK.sub(fix, t)))
 
-    # The install picker (install.md) of the root site, for the latest release
+    # The install picker of the root site, for the latest release, at the top of the installation page;
+    # install/, its former page, redirects there
     release = os.environ.get("MALLARD_RELEASE")
     (content / "install.md").unlink(missing_ok=True)
+    widget = ""
     if release:
         package = subprocess.run(["git", "-C", checkout, "show", f"{docs_ref}:{SPACK_PACKAGE}"], check=True,
                                  capture_output=True, text=True).stdout
-        (content / "install.md").write_text(picker(pages["installation.md"][1], package, release))
+        widget = picker(pages["installation.md"][1], package, release)
+        (content / "install.md").write_text(redirect())
     for page, (repo_path, text) in pages.items():
         text = rewrite(page, repo_path, text)
-        if page == "installation.md" and release:
-            text = re.sub(r"^# .*\n", lambda m: m.group(0) + "\n" + PICKER_LINK, text, count=1, flags=re.M)
+        if page == "installation.md" and widget:
+            text = re.sub(r"^# .*\n", lambda m: m.group(0) + "\n" + widget, text, count=1, flags=re.M)
         if not text.startswith("---"):
             front = f"description: {json.dumps(DESCRIPTIONS[page])}\n" if page in DESCRIPTIONS else ""
             if page == "input.md":

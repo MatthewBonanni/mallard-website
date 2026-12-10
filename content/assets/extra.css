@@ -635,7 +635,11 @@ body { font-feature-settings: var(--m-font-features); -webkit-font-smoothing: an
 }
 .md-typeset .mallard-install__opt input { accent-color: var(--m-accent); margin: 0; }
 .md-typeset .mallard-install__opt.is-disabled { color: var(--m-text-muted); cursor: not-allowed; }
-.md-typeset .mallard-install .highlight { margin: var(--m-space-4) 0 0; }
+.md-typeset .mallard-install__installs {
+  margin: var(--m-space-4) 0 0; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--m-accent);
+}
+.md-typeset .mallard-install .highlight { margin: var(--m-space-2) 0 0; }
 .md-typeset .mallard-install pre { margin: 0; }
 .md-typeset .mallard-install pre > code { background: var(--m-code-bg); }
 .md-typeset .mallard-install__note { margin: var(--m-space-3) 0 0; font-size: 0.7rem; color: var(--m-text-muted); }

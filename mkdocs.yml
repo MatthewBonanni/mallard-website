@@ -120,7 +120,6 @@ nav:
   - Home: index.md
   - Get started:
       - docs/index.md
-      - Install picker: install.md
       - Installation: docs/installation.md
       # The pages of docs/tutorials/: the index, then the path numbered in its table's order (pages.py)
       - TUTORIALS
