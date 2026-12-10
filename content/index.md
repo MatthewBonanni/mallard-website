@@ -136,7 +136,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
     - Initial-transient detection (MSER-5) and batch-means confidence intervals start statistics automatically and stop the run at convergence
     - C++ API: step a case from your own program with the same results as `mallard -i`; CMake package (`find_package(Mallard)`)
     - Python package: output files as NumPy arrays and post-processing commands as functions
-    - [Desktop GUI](https://github.com/MatthewBonanni/mallard-gui), in progress: case setup, runs, and results through the `mallard` command line
+    - [Desktop app](https://github.com/MatthewBonanni/mallard-gui) for macOS, Linux, and Windows: case setup, runs on your machine or a cluster, and results, through the `mallard` command line ([download](https://github.com/MatthewBonanni/mallard-gui/releases))
 
     [Input files](docs/guide/input_files.md) · [Command line](docs/guide/cli.md) · [Run report](docs/guide/output.md#run-report-reporthtml) · [Divergence report](docs/guide/running.md#the-divergence-report) · [Derived fields](docs/guide/output.md#derived-fields) · [Probes](docs/guide/probes.md) · [Grid convergence](docs/guide/convergence.md) · [C++ API](docs/guide/cpp_api.md) · [Python](docs/guide/python.md) · [Input reference](docs/input.md)
 
