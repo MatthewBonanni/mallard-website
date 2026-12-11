@@ -97,7 +97,7 @@ hero_caption: "Configuration 3 of the 2D Riemann problem on 4096² quadrilateral
 
     - CPUs (OpenMP, threads) and NVIDIA and AMD GPUs, in single or double precision
     - MPI with GPU-aware or NCCL halo exchange overlapped with computation; multi-jagged, Hilbert-curve, or graph partitioning
-    - [Weak scaling](docs/guide/parallel.md#scaling-3d-taylor-green) on A100s (3D TENO-E): 99.4–100% on one node, 97.9% on 7 + 7 GPUs across two nodes
+    - [Weak scaling](docs/guide/performance.md#scaling-3d-taylor-green) on A100s (3D TENO-E): 99.4–100% on one node, 97.9% on 7 + 7 GPUs across two nodes
     - [Structured fast path](docs/guide/performance.md#structured-fast-path): Mallard finds the structured blocks of any mesh and reads their stencils by index, sharing TENO tables by stencil shape (1.05 kB instead of 32.0 kB per TENO5 hexahedron); walls and irregular cells stay unstructured
     - The whole time step runs as one CUDA graph
     - Bitwise identical results on any rank count and across restarts
