@@ -21,6 +21,6 @@ Throughput in cells per second (cells advanced by one time step or, for chemistr
 
 ## Multi-GPU scaling {#scaling}
 
-Parallel efficiency of the multi-GPU runs behind [multi-GPU scaling](guide/parallel.md#multi-gpu-scaling), with each partitioner Mallard offers.
+Parallel efficiency of the multi-GPU runs behind [multi-GPU scaling](guide/performance.md#multi-gpu-scaling), with each partitioner Mallard offers.
 
 <!-- perf:scaling -->
