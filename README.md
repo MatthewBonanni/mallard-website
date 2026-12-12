@@ -51,9 +51,10 @@ this repository and commits it; it holds only commit and pull request references
 The site documents Mallard's `main` branch at its root. `build.sh` also builds the documentation pages of every
 release that has the user guide (`docs/guide/`) under its own path, e.g. `v0.9.0/` (`devsite.py` adapts a copy of
 this repository for each: home, gallery, validation and the API reference link to the root's), so every such
-release stays reachable. A selector in the header (`content/assets/versions.js`) lists `main (development)` first,
-then the releases, newest first, and switching keeps the page. `MALLARD_MAIN_REF=<ref>` builds another ref as
-`main`, for previews.
+release stays reachable. A selector in the header (`content/assets/versions.js`) lists `main` (development) first,
+then the releases, newest (latest) first. Switching keeps the page and its anchor; where the other version lacks the
+page, it opens the closest ancestor that version has, else its documentation index. `MALLARD_MAIN_REF=<ref>` builds
+another ref as `main`, for previews.
 
 ## Building locally
 
