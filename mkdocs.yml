@@ -81,6 +81,9 @@ plugins:
         docs/guide/first_simulation.md: docs/tutorials/first_simulation.md
         docs/parallel.md: docs/guide/parallel.md
         docs/performance.md: docs/guide/performance.md
+        # The Get started page and the guide's quick start: the installation page opens the docs
+        docs/index.md: docs/installation.md
+        docs/guide/quick_start.md: docs/installation.md
 
 extra:
   mallard_version: !ENV [MALLARD_VERSION, "dev"]
@@ -119,11 +122,10 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Get started:
-      - docs/index.md
-      - Install picker: install.md
       - Installation: docs/installation.md
-      # The pages of docs/tutorials/: the index, then the path numbered in its table's order (pages.py)
-      - TUTORIALS
+      - Tutorials:
+          # The pages of docs/tutorials/: the index, then the path numbered in its table's order (pages.py)
+          - TUTORIALS
   - User guide:
       - Input files: docs/guide/input_files.md
       - Expressions: docs/guide/expressions.md
