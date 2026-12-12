@@ -42,8 +42,10 @@ for tag in $(git -C "$src" tag --list 'v*' --sort=-version:refname --merged "$re
     git -C "$src" cat-file -e "$tag:docs/guide" 2>/dev/null && releases+=("$tag")
 done
 versions="[{\"title\": \"main\", \"note\": \"development\", \"path\": \"$base\"}"
+note="latest"
 for tag in ${releases[@]+"${releases[@]}"}; do
-    versions="$versions, {\"title\": \"${tag#v}\", \"note\": \"release\", \"path\": \"$base$tag/\"}"
+    versions="$versions, {\"title\": \"${tag#v}\", \"note\": \"$note\", \"path\": \"$base$tag/\"}"
+    note=""
 done
 versions="$versions]"
 echo "Documentation of $main_ref at the root; releases: ${releases[*]:-none with the user guide}"
