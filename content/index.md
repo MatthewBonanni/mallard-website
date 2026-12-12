@@ -193,16 +193,13 @@ On every change, the test suite checks the Riemann solvers against an exact solv
 ## Quick start
 
 ```bash
-git clone --recursive https://github.com/MatthewBonanni/mallard.git
-cd mallard
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DUSE_SYSTEM_KOKKOS=OFF -DKokkos_ENABLE_THREADS=ON
-cmake --build build -j
-cd examples/sod && ../../build/src/mallard -i input.toml
+uv tool install mallard-solver
+mallard new sod && cd sod && mallard -i input.toml
 ```
 
-This builds Mallard for CPUs and runs the Sod shock tube in about a second.
+This installs Mallard on Linux or macOS, with no compiler, and runs the Sod shock tube in about a second. `uv tool install "mallard-solver[gui]"` adds the Python API and the desktop GUI.
 
-To skip the build, use a container (`ghcr.io/matthewbonanni/mallard`, or `:cuda` for NVIDIA GPUs; Docker, Apptainer, or Kubernetes), a [portable Linux binary](docs/installation.md#portable-binaries) (CPU only, from 0.11.0, with MPICH or Open MPI), or [Spack](https://spack.io). The [install picker](install.md) gives the commands for your machine; [Installation](docs/installation.md) covers these, GPU and MPI builds, every CMake option, and the [supported platforms](docs/installation.md#supported-platforms).
+On a cluster, `spack install mallard` builds it for your compilers, MPI, and GPUs. The [installation guide](docs/installation.md) opens with a picker that gives the commands for your machine, whichever way you install (portable Linux binaries, from source, or a container), and covers GPU and MPI builds, every option, and the [supported platforms](docs/installation.md#supported-platforms).
 
 `mallard list templates` lists ready-to-run cases; `mallard new cylinder` creates one with its mesh, run, and plot scripts. `mallard check input.toml` checks a case before a long run, and `mallard ctl <run-dir> status|stop` steers it while it runs. [First simulation](docs/tutorials/first_simulation.md) walks through the input, the output, and the comparison with the exact solution; the [tutorials](docs/tutorials/index.md) continue from there.
 

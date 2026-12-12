@@ -1,8 +1,9 @@
-// Install page: the picker. install_picker.py writes its data from Mallard's installation guide and
-// Spack package: the commands of the container, portable binaries and pip (one per combination of
-// choices), and the Spack variants and CMake options from which the Spack and source lines are built.
-// The query string holds the choices (?method=spack&hw=nvidia&gpu=h100...), so a link preselects them.
-// Without JavaScript the page shows links to the installation guide.
+// The install picker, at the top of the installation page. install_picker.py writes its data from
+// Mallard's installation guide and Spack package: the commands of uv, the desktop app, the Python API,
+// the container and the portable binaries (one per combination of choices), and the Spack variants and
+// CMake options from which the Spack and source lines are built. The query string holds the choices
+// (?product=solver&method=spack&hw=nvidia&gpu=h100...), so a link preselects them. Without JavaScript
+// the page shows a link to the Quick start below it.
 (function () {
   var root = document.querySelector(".mallard-install");
   var script = document.getElementById("mallard-install-data");
@@ -10,7 +11,7 @@
   var code = root.querySelector("pre > code");
   if (!code) return;
   var data = JSON.parse(script.textContent);
-  var GUIDE = "../docs/installation/";
+  var GUIDE = "";
   var HOST = { openmp: "OpenMP", threads: "C++ threads", serial: "Serial" };
   var SUB = [
     { id: "tool", label: "Container", options: [["docker", "Docker"], ["apptainer", "Apptainer"]] },
@@ -20,18 +21,24 @@
                                                     ["aarch64", "arm64"]] },
   ];
 
+  var KEYS = ["product", "machine", "hw", "method", "gpu", "tool", "family", "arch"];
+  var ROW = {};
+  data.rows.forEach(function (r) { ROW[r.id] = r; });
   var params = new URLSearchParams(location.search);
   var sel = {}, adv = {};
-  params.forEach(function (v, k) { (["machine", "hw", "method", "gpu", "tool", "family", "arch"].indexOf(k) >= 0 ? sel : adv)[k] = v; });
-  if (!sel.machine) {
-    var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-    if (/mac/i.test(platform)) sel.machine = "macos";
-    else if (/win/i.test(platform)) sel.machine = "wsl";
-  }
+  params.forEach(function (v, k) { (KEYS.indexOf(k) >= 0 ? sel : adv)[k] = v; });
+  // Defaults until the visitor (or the link) picks: the solver on a cluster with Spack; everything else on
+  // this machine's OS, with uv
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  var thisOS = /mac/i.test(platform) ? "macos" : /win/i.test(platform) ? "wsl" : "linux";
+  var chosen = { machine: sel.machine, method: sel.method };   // what the visitor or the link picked
   var moreOpen = Object.keys(adv).length > 0;
-  var detected = !params.get("machine");
+  var touched = false;   // the URL records the choices once the visitor makes one
+  var detected = !params.get("machine") && !!params.get("method");
 
-  var head = el("p", "mallard-install__head", "Mallard " + data.version + ": pick your setup, then copy the commands.");
+  if (sel.method && !sel.product) sel.product = "solver";
+  var head = el("p", "mallard-install__head", "Install Mallard " + data.version + ": pick what you want, then copy the commands.");
+  var installs = el("p", "mallard-install__installs");
   var form = el("div", "mallard-install__rows");
   var more = el("details", "mallard-install__more");
   var foot = el("p", "mallard-install__note");
@@ -40,7 +47,16 @@
   root.insertBefore(head, root.firstChild);
   root.insertBefore(form, head.nextSibling);
   root.insertBefore(more, form.nextSibling);
+  root.insertBefore(installs, more.nextSibling);
   root.appendChild(foot);
+  foot.addEventListener("click", function (ev) {
+    var a = ev.target.closest("a[data-product]");
+    if (!a) return;
+    ev.preventDefault();
+    sel.product = a.dataset.product;
+    touched = true;
+    render();
+  });
   more.addEventListener("toggle", function () { moreOpen = more.open; });
 
   function el(tag, cls, text) {
@@ -71,6 +87,8 @@
       if (!ok) { b.disabled = true; b.title = "Not available with these choices"; }
       b.addEventListener("click", function () {
         sel[id] = o[0];
+        chosen[id] = o[0];
+        touched = true;
         render();
         var again = form.querySelector('button[data-row="' + id + '"][data-value="' + o[0] + '"]');
         if (again) again.focus();
@@ -86,7 +104,15 @@
 
   function methodAvailable(m) {
     if (m === "spack" || m === "source") return !!data[m] && data[m].machine.indexOf(sel.machine) >= 0;
-    return data.entries.some(function (e) { return matches(e, "method", m) && matches(e, "machine", sel.machine) && matches(e, "hw", sel.hw); });
+    return data.entries.some(function (e) {
+      return matches(e, "product", "solver") && matches(e, "method", m) && matches(e, "machine", sel.machine) && matches(e, "hw", sel.hw);
+    });
+  }
+  // The hardware a product offers on this machine: every one for the solver, else those of its entries
+  function hwAvailable(h) {
+    if (sel.machine === "macos" && h !== "cpu") return false;
+    if (sel.product === "solver") return true;
+    return data.entries.some(function (e) { return matches(e, "product", sel.product) && matches(e, "machine", sel.machine) && matches(e, "hw", h); });
   }
 
   // A choice of the "More options" panel: its value from the URL, else the picker's default
@@ -96,6 +122,7 @@
     return v === null ? def : v === "on" || v === "ON" || v === "1" || v === "true";
   }
   function setAdv(key, value, def) {
+    touched = true;
     if (value === def) delete adv[key]; else adv[key] = value === true ? "on" : value === false ? "off" : value;
     render();
   }
@@ -222,32 +249,49 @@
 
   function render() {
     form.textContent = "";
-    var plat = sel.machine === "macos" ? "macos" : "linux";
-    if (detected && sel.method) {
+    row("product", ROW.product.label, ROW.product.options, ids(ROW.product.options), true);
+    var solver = sel.product === "solver";
+    if (detected && sel.method && solver) {
       // A link that names the way to install but not the machine: this machine if it has it, else the first that does
       detected = false;
-      var guess = sel.machine;
+      var guess = thisOS;
       sel.hw = sel.hw || "cpu";
-      var found = (guess ? [guess] : []).concat(ids(data.rows[0].options)).some(function (m) {
+      var found = (guess ? [guess] : []).concat(ids(ROW.machine.options)).some(function (m) {
         sel.machine = m;
         return methodAvailable(sel.method);
       });
       if (!found) sel.machine = guess;
+      chosen.machine = sel.machine;
     }
-    row("machine", data.rows[0].label, data.rows[0].options, ids(data.rows[0].options), true);
-    plat = sel.machine === "macos" ? "macos" : "linux";
-    var hws = ids(data.rows[1].options).filter(function (h) { return sel.machine !== "macos" || h === "cpu"; });
-    row("hw", data.rows[1].label, data.rows[1].options, hws, true);
-    var methods = ids(data.rows[2].options).filter(methodAvailable);
-    row("method", data.rows[2].label, data.rows[2].options, methods, true);
+    sel.machine = chosen.machine || (solver ? "cluster" : thisOS);
+    var machines = ids(ROW.machine.options).filter(function (m) {
+      return solver || data.entries.some(function (e) { return matches(e, "product", sel.product) && matches(e, "machine", m); });
+    });
+    if (machines.indexOf(sel.machine) < 0) sel.machine = machines.indexOf(thisOS) >= 0 ? thisOS : machines[0];
+    // The Python API is the same everywhere: no machine, hardware or way to install to pick
+    if (sel.product !== "api") row("machine", ROW.machine.label, ROW.machine.options.filter(function (o) { return machines.indexOf(o[0]) >= 0; }), machines, true);
+    var plat = sel.machine === "macos" ? "macos" : "linux";
+    if (solver || sel.product === "everything") {
+      var hws = ids(ROW.hw.options).filter(hwAvailable);
+      row("hw", ROW.hw.label, ROW.hw.options, hws, true);
+    }
     var out;
-    if (sel.method === "spack" || sel.method === "source") {
+    if (solver) {
+      var methods = ids(ROW.method.options).filter(methodAvailable);
+      sel.method = methods.indexOf(chosen.method) >= 0 ? chosen.method
+                 : sel.machine === "cluster" && methods.indexOf("spack") >= 0 ? "spack" : methods[0];
+      row("method", ROW.method.label, ROW.method.options, methods, true);
+    }
+    if (solver && (sel.method === "spack" || sel.method === "source")) {
       var gpus = (data.gpus[sel.hw] || []).filter(function (g) { return sel.method === "source" || g.spack; });
       if (gpus.length) row("gpu", "GPU", gpus.map(function (g) { return [g.id, g.label]; }), ids(gpus.map(function (g) { return [g.id]; })));
       out = sel.method === "spack" ? spack(plat) : source(plat);
+      out.installs = data[sel.method].installs;
     } else {
       var cands = data.entries.filter(function (e) {
-        return matches(e, "method", sel.method) && matches(e, "machine", sel.machine) && matches(e, "hw", sel.hw);
+        return matches(e, "product", sel.product) && (!solver || matches(e, "method", sel.method)) &&
+               (sel.product === "api" || matches(e, "machine", sel.machine)) &&
+               (sel.product === "api" || sel.product === "gui" || matches(e, "hw", sel.hw));
       });
       SUB.forEach(function (r) {
         var rel = cands.filter(function (e) { return e.when[r.id]; });
@@ -257,8 +301,9 @@
         cands = cands.filter(function (e) { return matches(e, r.id, sel[r.id]); });
       });
       var e = cands[0];
-      out = { lines: [e.cmd], controls: [], anchor: e.anchor, note: e.note };
+      out = { lines: [e.cmd], controls: [], anchor: e.anchor, note: e.note, installs: e.installs };
     }
+    installs.textContent = "Installs: " + out.installs;
     code.textContent = out.lines.join("\n");
 
     more.textContent = "";
@@ -272,18 +317,18 @@
     }
 
     foot.innerHTML = out.note ? out.note + " " : "";
-    var link = el("a", null, "installation guide");
+    var link = el("a", null, "below");
     link.href = GUIDE + out.anchor;
-    foot.append("Details in the ", link, ".");
+    foot.append("Details ", link, ".");
 
     var q = new URLSearchParams();
-    ["method", "machine", "hw", "gpu", "tool", "family", "arch"].forEach(function (k) {
+    KEYS.forEach(function (k) {
       if (form.querySelector('[data-row="' + k + '"]') && sel[k]) q.set(k, sel[k]);
     });
     var keys = out.controls.map(function (c) { return c.key; });
     Object.keys(adv).forEach(function (k) { if (keys.indexOf(k) >= 0) q.set(k, adv[k]); });
     var url = location.pathname + "?" + q.toString() + location.hash;
-    if (url !== location.pathname + location.search + location.hash) history.replaceState(null, "", url);
+    if (touched && url !== location.pathname + location.search + location.hash) history.replaceState(null, "", url);
   }
   render();
   root.classList.add("is-ready");
