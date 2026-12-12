@@ -7,7 +7,7 @@ build.sh copies mkdocs.yml, pages.py, hooks/, overrides/, data/ and content's as
 docs/ and examples.json into COPY; this script points the copy's site at OUT_DIR
 (out/v0.9.0) and its site URL at PATH (v0.9.0/), and makes the pages it leaves out
 (home, gallery, validation, install picker, API reference), which only the root site (main) has, links
-to the root's.
+to the root's. The dashboard measures main, so its links to documentation pages go to the root's too.
 """
 import re
 import sys
@@ -29,6 +29,9 @@ def main():
     # A release keeps its own guide/quick_start.md, where it has one
     config = config.replace("        docs/guide/quick_start.md: docs/installation.md\n", "", 1)
     (copy / "mkdocs.yml").write_text(config)
+    dashboard = copy / "content" / "docs" / "dashboard.md"
+    dashboard.write_text(re.sub(r"\]\(([\w/.-]+)\.md(#[^)]*)?\)", lambda m: f"]({site}docs/{m.group(1)}/{m.group(2) or ''})",
+                                dashboard.read_text()))
 
 
 if __name__ == "__main__":
