@@ -646,7 +646,25 @@ body { font-feature-settings: var(--m-font-features); -webkit-font-smoothing: an
   background: color-mix(in srgb, var(--m-accent) 14%, transparent); border-color: var(--m-accent); border-style: dashed;
   color: var(--m-text); opacity: 1; font-weight: 600;
 }
-.md-typeset .mallard-install__options--compact { grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr)); }
+.md-typeset .mallard-install__options--select { display: flex; align-items: center; gap: var(--m-space-3); }
+/* Like the header's version selector (.mallard-version__button) */
+.md-typeset .mallard-install__select {
+  appearance: none; -webkit-appearance: none; height: 1.7rem; width: 11rem; padding: 0 1.6rem 0 0.6rem;
+  border: 1px solid var(--m-border-strong); border-radius: var(--m-radius-md); color: var(--m-text);
+  font: inherit; font-size: 0.7rem; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer;
+  background: var(--m-bg) no-repeat right 0.45rem center / 0.8rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--m-text-muted) 50%), linear-gradient(135deg, var(--m-text-muted) 50%, transparent 50%);
+  background-size: 0.25rem 0.25rem, 0.25rem 0.25rem;
+  background-position: right 0.75rem center, right 0.5rem center;
+  transition: border-color 0.12s;
+}
+.md-typeset .mallard-install__select:hover:not(:disabled) { border-color: var(--m-accent); }
+.md-typeset .mallard-install__select:focus-visible { outline: 2px solid var(--m-focus); outline-offset: 1px; }
+.md-typeset .mallard-install__select:disabled { cursor: not-allowed; opacity: 0.6; border-style: dashed; }
+.md-typeset .mallard-install__select option { background: var(--m-bg); color: var(--m-text); }
+.md-typeset .mallard-install__select option:disabled { color: var(--m-text-muted); }
+.md-typeset .mallard-install__why { font-size: 0.65rem; color: var(--m-text-muted); }
+.md-typeset .mallard-install__row[data-row="version"] .mallard-install__label { padding-top: 0.4rem; }
 .md-typeset .mallard-install__sub { display: block; font-size: 0.58rem; font-weight: 400; opacity: 0.85; }
 .md-typeset .mallard-install__sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
@@ -656,16 +674,18 @@ body { font-feature-settings: var(--m-font-features); -webkit-font-smoothing: an
 }
 /* The first row picks several: a check box in each option */
 .md-typeset .mallard-install__box {
-  position: relative; display: inline-block; vertical-align: -0.12em; width: 0.65rem; height: 0.65rem;
-  margin-right: 0.4rem; border: 1.5px solid currentColor; border-radius: 0.15rem; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.12em;
+  width: 0.65rem; height: 0.65rem; margin-right: 0.4rem; border: 1.5px solid currentColor; border-radius: 0.15rem;
+  box-sizing: border-box;
+}
+.md-typeset .mallard-install__box svg { display: block; width: 100%; height: 100%; visibility: hidden; }
+.md-typeset .mallard-install__box path {
+  fill: none; stroke: var(--m-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 .md-typeset button[aria-checked="true"] > .mallard-install__box { background: currentColor; }
-.md-typeset button[aria-checked="true"] > .mallard-install__box::after {
-  content: ""; position: absolute; left: 0.17rem; top: 0.03rem; width: 0.14rem; height: 0.3rem;
-  border: solid var(--m-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
-}
+.md-typeset button[aria-checked="true"] > .mallard-install__box svg { visibility: visible; }
 .md-typeset button[aria-checked="true"][aria-disabled="true"] > .mallard-install__box { color: var(--m-accent); }
-.md-typeset button[aria-checked="true"][aria-disabled="true"] > .mallard-install__box::after { border-color: var(--m-surface); }
+.md-typeset button[aria-checked="true"][aria-disabled="true"] > .mallard-install__box path { stroke: var(--m-surface); }
 .md-typeset .mallard-install__row.is-off .mallard-install__label { opacity: 0.6; }
 .md-typeset .mallard-install.is-empty .highlight { display: none; }
 .md-typeset .mallard-install__more { margin: var(--m-space-3) 0 0; border: 0; border-left: 0; background: none; font-size: inherit; }

@@ -389,7 +389,8 @@ def version_facts(listed, version, package, show, missing):
     out = []
     for title in listed or [version]:
         if title == "main":
-            out.append({"id": "main", "spack": "main" in spack, "source": True, "verify": True})
+            out.append({"id": "main", "spack": "main" in spack, "source": True, "verify": True,
+                        "pysource": show("HEAD", "tools/pyproject.toml") is not None})
             continue
         guide = show(f"v{title}", "docs/installation.md") or show(f"v{title}", "README.md") or ""
         if not missing.need(guide, f"the installation guide of v{title}"):
@@ -401,6 +402,8 @@ def version_facts(listed, version, package, show, missing):
             "binary": ["mpich"] + (["openmpi"] if "mpi=openmpi" in guide else []) if "releases/download" in guide else [],
             "container": "ghcr.io/matthewbonanni/mallard" in guide, "apptainer": "apptainer pull" in guide,
             "verify": "install verify" in guide,
+            # the Python package alone from Git: its pyproject.toml (pure Python, no compiler)
+            "pysource": show(f"v{title}", "tools/pyproject.toml") is not None,
             "submodules": "toml11" in (show(f"v{title}", ".gitmodules") or "")})
     missing.need(any(v["id"] == version for v in out), f"the latest release {version} among the versions")
     return out

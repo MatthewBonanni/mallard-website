@@ -64,6 +64,7 @@
     pip: function (v) { return !!v.pip; }, binary: function (v) { return !!(v.binary && v.binary.length); },
     container: function (v) { return !!v.container; }, spack: function (v) { return !!v.spack; },
     source: function (v) { return !!v.source; }, gui: function (v) { return !!v.gui; }, python: function (v) { return !!v.python; },
+    api: function (v) { return !!(v.python || v.pysource); },
   };
   function verWhy(m, v) {
     v = v || ver();
@@ -131,7 +132,7 @@
     l.id = "mallard-install-" + id;
     group.setAttribute("aria-labelledby", l.id);
     group.appendChild(l);
-    var opts = el("div", "mallard-install__options" + (id === "version" ? " mallard-install__options--compact" : ""));
+    var opts = el("div", "mallard-install__options");
     options.forEach(function (o) {
       var ok = avail.indexOf(o[0]) >= 0;
       var b = button(o, id, "radio", !off && sel[id] === o[0], ok ? "" : off || (why && why(o[0])) || "Not available with these choices");
@@ -145,6 +146,43 @@
       opts.appendChild(b);
     });
     group.appendChild(opts);
+    form.appendChild(group);
+  }
+
+  // The version, a dropdown styled like the header's version selector: the latest release, the older ones,
+  // then main. A version the checked components can't use is disabled, with the reason in its text.
+  function versionRow(avail, why, off) {
+    if (off) avail = [];
+    else if (avail.indexOf(chosen.version) >= 0) sel.version = chosen.version;
+    else if (avail.indexOf(sel.version) < 0) sel.version = avail.indexOf(LATEST) >= 0 ? LATEST : avail[0];
+    var group = el("div", "mallard-install__row" + (off ? " is-off" : ""));
+    group.dataset.row = "version";
+    if (off) group.dataset.off = "1";
+    var l = el("label", "mallard-install__label", "Version");
+    l.htmlFor = "mallard-install-version";
+    group.appendChild(l);
+    var wrap = el("div", "mallard-install__options mallard-install__options--select");
+    var select = el("select", "mallard-install__select");
+    select.id = "mallard-install-version";
+    VERSIONS.forEach(function (v) {
+      var ok = avail.indexOf(v.id) >= 0;
+      var op = el("option", null, v.id + (v.id === LATEST ? " (latest)" : v.id === "main" ? " (development)" : "") +
+                                  (ok || off ? "" : " \u2014 " + why(v.id)));
+      op.value = v.id;
+      op.disabled = !ok && !off;
+      select.appendChild(op);
+    });
+    select.value = sel.version;
+    if (off) { select.disabled = true; select.title = off; wrap.appendChild(el("span", "mallard-install__why", off)); }
+    select.addEventListener("change", function () {
+      sel.version = chosen.version = select.value;
+      touched = true;
+      render();
+      var again = form.querySelector("#mallard-install-version");
+      if (again) again.focus();
+    });
+    wrap.insertBefore(select, wrap.firstChild);
+    group.appendChild(wrap);
     form.appendChild(group);
   }
 
@@ -190,6 +228,13 @@
       var b = button(o, "product", "checkbox", checked, reason, sub);
       var box = el("span", "mallard-install__box");
       box.setAttribute("aria-hidden", "true");
+      // The check, symmetric about the centre of its viewBox, so it sits centred in the box at any zoom
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 12 12");
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M2.5 6.25 L5 8.75 L9.5 3.25");
+      svg.appendChild(path);
+      box.appendChild(svg);
       b.insertBefore(box, b.firstChild);
       b.addEventListener("click", function () {
         if (reason) return;
@@ -206,6 +251,31 @@
   function matches(e, id, v) { return !e.when[id] || e.when[id].indexOf(v) >= 0; }
   function ids(options) { return options.map(function (o) { return o[0]; }); }
 
+  // The guide's one command for the solver with the desktop app, from PyPI, where it fits this machine and hardware
+  function everythingEntry(anyVersion) {
+    return data.entries.filter(function (e) {
+      return matches(e, "product", "everything") && matches(e, "machine", sel.machine) && matches(e, "hw", sel.hw) &&
+             (anyVersion || (ver().gui && (sel.hw !== "nvidia" || ver().cuda)));
+    })[0];
+  }
+  function guiEntry() {
+    return data.entries.filter(function (e) { return matches(e, "product", "gui") && matches(e, "machine", sel.machine); })[0];
+  }
+  // The Python API of the version picked: its wheel, else its package built from Git (no compiler; from 0.10.0)
+  function apiCommand() {
+    var v = ver(), wheel = apiEntry();
+    if (v.python && wheel) return { cmd: pin(wheel.cmd, "pip"), note: wheel.note };
+    return { cmd: 'uv pip install "mallard-python @ git+https://github.com/MatthewBonanni/mallard@' +
+                  (v.id === "main" ? "main" : "v" + v.id) + '#subdirectory=tools"',
+             note: "Builds the package from source with Git (no compiler). It has no reader library of its own, as the " +
+                   "wheel has: it reads output through a Mallard " + v.id + " install's, its <code>mallard</code> on " +
+                   "<code>PATH</code> (or <code>MALLARD_LIBRARY</code>). Needs " +
+                   '<a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.' };
+  }
+  function methodOK(m, anyVersion) {
+    return methodAvailable(m, anyVersion) || (kind === "everything" && m === "pip" && !!everythingEntry(anyVersion));
+  }
+
   function methodAvailable(m, anyVersion) {
     if (!anyVersion && !HAS[m](ver())) return false;
     if (m === "spack" || m === "source") return !!data[m] && data[m].machine.indexOf(sel.machine) >= 0;
@@ -216,8 +286,7 @@
   // The hardware a product offers on this machine: every one for the solver, else those of its entries
   function hwAvailable(h) {
     if (sel.machine === "macos" && h !== "cpu") return false;
-    if (kind === "solver") return true;
-    if (h === "nvidia" && !ver().cuda) return false;
+    if (kind === "solver" || kind === "everything") return true;
     return data.entries.some(function (e) { return matches(e, "product", kind) && matches(e, "machine", sel.machine) && matches(e, "hw", h); });
   }
 
@@ -359,8 +428,7 @@
     var api = comp.api || comp.solver;
     kind = comp.solver ? (comp.gui ? "everything" : "solver") : comp.gui ? "gui" : api ? "api" : null;
     var solver = kind === "solver";
-    var app = kind === "everything" || kind === "gui";
-    if (detected && sel.method && solver) {
+    if (detected && sel.method && (solver || kind === "everything")) {
       // A link that names the way to install but not the machine: this machine if it has it, else the first that does
       detected = false;
       var guess = thisOS;
@@ -373,106 +441,113 @@
       chosen.machine = sel.machine;
     }
     var none = kind ? "" : "Pick what to install first";
+    var S = solver || kind === "everything";
 
-    var vneed = kind === "everything" ? "gui" : kind === "api" || (kind === "gui" && comp.api) ? "python" : null;
-    var versions = !kind || kind === "gui" && !comp.api ? [] : VERSIONS.filter(function (v) { return !vneed || HAS[vneed](v); }).map(function (v) { return v.id; });
+    // The version: any for the solver (a source build takes every one); the API needs its package (a wheel, or Git)
+    var apiOnly = kind === "api" || (kind === "gui" && comp.api);
+    var versions = !kind || (kind === "gui" && !comp.api) ? []
+      : VERSIONS.filter(function (v) { return !apiOnly || HAS.api(v); }).map(function (v) { return v.id; });
     sel.version = chosen.version || sel.version || LATEST;
     if (versions.length && versions.indexOf(sel.version) < 0) sel.version = versions.indexOf(LATEST) >= 0 ? LATEST : versions[0];
-    row("version", "Version", VERSIONS.map(function (v) {
-      return [v.id, v.id, v.id === LATEST ? "latest" : v.id === "main" ? "development" : ""].filter(function (x, i) { return i < 2 || x; });
-    }), versions, function (x) {
-      if (vneed === "gui") return x === "main" ? "No wheels of main, which the desktop app comes with: uncheck the desktop app to build main"
-                                               : "The desktop app comes with the solver from PyPI from " + since(HAS.gui) + " on";
-      return x === "main" ? "No wheel of main's Python API: check the solver to build main, which includes it"
-                          : "mallard-python is on PyPI from " + since(HAS.python) + " on";
-    }, none || (kind === "gui" && !comp.api && "The desktop app has releases of its own"));
+    versionRow(versions, function () { return "no Python package of its own (from " + since(HAS.api) + " on)"; },
+               none || (kind === "gui" && !comp.api && "The desktop app has releases of its own"));
     var what = kind === "api" ? "The Python API" : comp.api && !comp.solver ? "The desktop app and the Python API" : "The desktop app";
 
+    // The machine: any for the solver or the API alone; the desktop app's machines with the app
     sel.machine = chosen.machine || (solver ? "cluster" : thisOS);
     var machines = ids(ROW.machine.options).filter(function (m) {
-      return solver || data.entries.some(function (e) { return matches(e, "product", kind) && matches(e, "machine", m); });
+      return !comp.gui || data.entries.some(function (e) { return matches(e, "product", "gui") && matches(e, "machine", m); });
     });
     if (machines.indexOf(sel.machine) < 0) sel.machine = machines.indexOf(thisOS) >= 0 ? thisOS : machines[0];
     row("machine", ROW.machine.label, ROW.machine.options, machines, function (m) {
       return m === "cluster" ? "The desktop app isn't installed on a cluster: pick the machine you sit at (it can install the solver on a cluster for you)"
                              : "The desktop app isn't available on this machine (" + label("machine", m) + ")";
-    }, none || (kind === "api" && "The Python API installs the same way on every machine"));
+    }, none);
     var plat = sel.machine === "macos" ? "macos" : "linux";
 
-    var hws = solver || kind === "everything" ? ids(ROW.hw.options).filter(hwAvailable) : [];
-    row("hw", ROW.hw.label, ROW.hw.options, hws, function (h) {
-      if (sel.machine === "macos") return "Mallard runs on the CPU on macOS: it has no GPU backend there";
-      return "With the desktop app, the solver installs from PyPI, whose GPU builds are for NVIDIA GPUs on Linux";
-    }, none || (kind !== "solver" && kind !== "everything" && what + " runs the same on any hardware"));
+    var hws = S ? ids(ROW.hw.options).filter(hwAvailable) : [];
+    row("hw", ROW.hw.label, ROW.hw.options, hws, function () {
+      return "Mallard runs on the CPU on macOS: it has no GPU backend there";
+    }, none || (!S && what + " runs the same on any hardware"));
 
     var methods = [];
-    if (solver) {
-      methods = ids(ROW.method.options).filter(function (m) { return methodAvailable(m); });
+    if (S) {
+      methods = ids(ROW.method.options).filter(function (m) { return methodOK(m); });
       sel.method = methods.indexOf(chosen.method) >= 0 ? chosen.method
                  : sel.machine === "cluster" && methods.indexOf("spack") >= 0 ? "spack" : methods[0];
-    } else if (kind === "everything") {
-      methods = ids(ROW.method.options).filter(function (m) {
-        return data.entries.some(function (e) { return matches(e, "product", "everything") && e.when.method && matches(e, "method", m); });
-      });
     }
     row("method", ROW.method.label, ROW.method.options, methods, function (m) {
-      if (!solver) return "With the desktop app, the solver installs from PyPI (" + label("method", methods[0] || "pip") + ")";
-      if (methodAvailable(m, true) && !HAS[m](ver())) return verWhy(m);
+      if (methodOK(m, true) && !HAS[m](ver())) return verWhy(m);
       var hw = sel.hw;
       sel.hw = "cpu";
-      var onMachine = methodAvailable(m, true);
+      var onMachine = methodOK(m, true);
       sel.hw = hw;
       return onMachine ? "Not available for this hardware (" + label("hw", hw) + ")"
                        : "Not available on this machine (" + label("machine", sel.machine) + ")";
-    }, none || (!solver && kind !== "everything" && what + " installs one way, below"));
+    }, none || (!S && what + " installs one way, below"));
 
-    var out;
+    var out, ev = kind === "everything" && sel.method === "pip" && everythingEntry();
     if (!kind) {
       out = { lines: [], controls: [], anchor: "#quick-start", note: "", installs: "nothing yet: pick what to install" };
-    } else if (solver && (sel.method === "spack" || sel.method === "source")) {
+    } else if (ev) {
+      out = { lines: [pin(ev.cmd, "pip")], controls: [], anchor: ev.anchor, note: ev.note, installs: ev.installs };
+    } else if (S && (sel.method === "spack" || sel.method === "source")) {
       var gpus = (data.gpus[sel.hw] || []).filter(function (g) { return sel.method === "source" || g.spack; });
       if (gpus.length) row("gpu", "GPU", gpus.map(function (g) { return [g.id, g.label]; }), ids(gpus.map(function (g) { return [g.id]; })));
       out = sel.method === "spack" ? spack(plat) : source(plat);
       out.installs = data[sel.method].installs;
       out.lines = out.lines.map(function (l) { return pin(l, sel.method); });
-    } else {
-      var cands = data.entries.filter(function (e) {
-        return matches(e, "product", kind) && (!solver || matches(e, "method", sel.method)) &&
-               (kind === "api" || matches(e, "machine", sel.machine)) &&
-               (kind === "api" || kind === "gui" || matches(e, "hw", sel.hw));
-      });
+    } else if (S) {
       var v = ver();
-      cands = cands.filter(function (e) {
-        return (!e.when.family || e.when.family.some(function (f) { return (v.binary || []).indexOf(f) >= 0; })) &&
+      var cands = data.entries.filter(function (e) {
+        return matches(e, "product", "solver") && matches(e, "method", sel.method) && matches(e, "machine", sel.machine) &&
+               matches(e, "hw", sel.hw) &&
+               (!e.when.family || e.when.family.some(function (f) { return (v.binary || []).indexOf(f) >= 0; })) &&
                (!e.when.tool || e.when.tool.indexOf("apptainer") < 0 || v.apptainer);
       });
       SUB.forEach(function (r) {
         var rel = cands.filter(function (e) { return e.when[r.id]; });
         if (!rel.length) return;
-        var avail = ids(r.options).filter(function (v) { return rel.some(function (e) { return e.when[r.id].indexOf(v) >= 0; }); });
+        var avail = ids(r.options).filter(function (x) { return rel.some(function (e) { return e.when[r.id].indexOf(x) >= 0; }); });
         row(r.id, r.label, r.options, avail, function () { return "Not offered for this machine and hardware"; });
         cands = cands.filter(function (e) { return matches(e, r.id, sel[r.id]); });
       });
       var e = cands[0];
-      out = { lines: [pin(e.cmd, solver || kind === "everything" ? sel.method : "pip")], controls: [], anchor: e.anchor,
-              note: e.note, installs: e.installs };
+      out = { lines: [pin(e.cmd, sel.method)], controls: [], anchor: e.anchor, note: e.note, installs: e.installs };
+    } else if (kind === "gui") {
+      var g = guiEntry();
+      out = { lines: [g.cmd], controls: [], anchor: g.anchor, note: g.note, installs: g.installs };
+    } else {
+      var a = apiCommand();
+      out = { lines: [a.cmd], controls: [], anchor: "#the-python-api", note: a.note, installs: "Python API" };
     }
-    // The Python API after the binaries and a source build (the wheel of that version), and with the app alone
-    var extra = apiEntry(), missingApi = "";
-    var noPy = solver && (data.noPython || []).indexOf(sel.method) >= 0;
-    if (noPy && !(extra && ver().python)) {
+    function addNote(n) { out.note = (out.note ? out.note + " " : "") + n; }
+    if (S && sel.method === "source") addNote("Builds from source: needs a C++20 compiler and CMake.");
+    // The desktop app with a solver from elsewhere than its one PyPI command: its own install after the solver's
+    if (kind === "everything" && !ev) {
+      var gi = guiEntry();
+      out.lines = out.lines.concat(gi.cmd.split("\n"));
+      addNote("The desktop app: " + gi.note.split(" The app drives")[0].replace("<strong>Download: ", "<strong>download ").replace("(Needs ", "(needs ") +
+              " It drives the solver installed here.");
+      out.installs += " + desktop app";
+    }
+    // The Python API: after the binaries and a source build (the version's wheel), and with the app alone
+    var missingApi = "";
+    var noPy = S && !ev && (data.noPython || []).indexOf(sel.method) >= 0;
+    if (noPy && !ver().python) {
       missingApi = sel.method === "source"
         ? "A source build installs no Python package: after <code>cmake --install</code>, <code>uv pip install " +
           "&lt;prefix&gt;/share/mallard/tools</code> adds it (<a href=\"#python-package\">Python package</a>)."
-        : "The portable binaries have no Python package, and mallard-python is on PyPI from " + since(HAS.python) + " on.";
-      out.note = (out.note ? out.note + " " : "") + missingApi;
-      out.installs = "solver";
-    } else if (extra && (noPy || (kind === "gui" && comp.api))) {
-      out.lines = out.lines.concat([pin(extra.cmd, "pip")]);
-      out.note = (out.note ? out.note + " " : "") + (kind === "gui"
-        ? "The last command adds the Python API to a Python project (3.10 or newer)."
-        : (sel.method === "binary" ? "The portable binaries have no Python package" : "A source build installs no Python package") +
-          ": the last command adds the Python API to a Python project (3.10 or newer).");
+        : "The portable binaries have no Python package, nor the library it reads through, and mallard-python is on PyPI from " +
+          since(HAS.python) + " on.";
+      addNote(missingApi);
+      out.installs = out.installs.replace(" + Python API", "");
+    } else if (noPy || (kind === "gui" && comp.api)) {
+      var ap = apiCommand();
+      out.lines = out.lines.concat([ap.cmd]);
+      addNote(noPy ? (sel.method === "binary" ? "The portable binaries have no Python package" : "A source build installs no Python package") +
+                     ": the last command adds the Python API to a Python project (3.10 or newer)."
+                   : "The last command adds the Python API to a Python project (3.10 or newer)." + (ver().python ? "" : " " + ap.note));
       if (kind === "gui") out.installs = out.installs + " + Python API";
     }
     var apiButton = form.querySelector('button[data-row="product"][data-value="api"]');
