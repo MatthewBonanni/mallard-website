@@ -1,5 +1,6 @@
 """The install picker, at the top of the installation page (drawn by content/assets/install.js): the
-visitor picks what to install, a machine, hardware and way to install, and gets one block of commands.
+visitor picks what to install (any of the solver, which includes the Python API, the Python API and the
+desktop app), a machine, hardware and way to install, and gets one block of commands.
 install/ redirects to it, with its query string.
 
 Everything it offers comes from Mallard's own files at build time:
@@ -9,7 +10,10 @@ Everything it offers comes from Mallard's own files at build time:
   app's download links;
 - Spack's choices: the variants and conflicts of spack/spack_repo/mallard/packages/mallard/package.py,
   checked against the variant table of the guide;
-- the source build's choices: the CMake option table of the guide.
+- the source build's choices: the CMake option table of the guide;
+- the versions: those of the site's version selector (build.sh), main and each release, with what each
+  channel has of it from that release's own installation guide and from package.py's versions (PyPI wheels,
+  portable binaries, images, Spack). install.js pins the latest release's commands to the version picked.
 
 What the picker needs and the guide or the package no longer has fails the build, and so does a
 variant, conflict or CMake option the picker does not know yet. A way to install the guide does
@@ -22,10 +26,12 @@ import json
 import re
 
 ROWS = [
-    {"id": "product", "label": "Install", "options": [
-        ["solver", "Solver"], ["everything", "Everything"], ["gui", "GUI app"], ["api", "Python API"]]},
+    # Several at once; the solver includes the Python API (install.js keeps it checked)
+    {"id": "product", "label": "Install", "multi": True, "options": [
+        ["solver", "Solver"], ["api", "Python API"], ["gui", "Desktop app (GUI)"]]},
     {"id": "machine", "label": "Machine", "options": [
-        ["cluster", "Cluster or supercomputer"], ["linux", "Linux"], ["macos", "macOS"], ["wsl", "Windows (WSL)"]]},
+        ["cluster", "Cluster or supercomputer", "Linux"], ["linux", "Linux workstation"], ["macos", "macOS workstation"],
+        ["wsl", "Windows workstation", "WSL"]]},
     {"id": "hw", "label": "Hardware", "options": [
         ["cpu", "CPU"], ["nvidia", "NVIDIA GPU"], ["amd", "AMD GPU"], ["intel", "Intel GPU"]]},
     {"id": "method", "label": "Install with", "options": [
@@ -37,10 +43,12 @@ LINUX = ["linux", "wsl", "cluster"]
 ALL = ["linux", "macos", "wsl", "cluster"]
 DESKTOP = ["linux", "macos", "wsl"]   # the GUI, and everything with it, are for a machine of your own
 
-# What each product or way to install puts on the machine, shown above its commands
-INSTALLS = {"everything": "solver + Python API + GUI", "gui": "GUI app", "api": "Python API",
-            "pip": "solver + Python API", "spack": "solver + Python API", "binary": "solver",
-            "source": "solver", "container": "solver + Python API"}
+# What each product or way to install puts on the machine, shown above its commands. "everything" is the
+# solver and the desktop app checked together. The portable binaries and a source build have no Python
+# package: install.js adds the Python API's block after theirs.
+INSTALLS = {"everything": "solver + Python API + desktop app", "gui": "desktop app", "api": "Python API",
+            "pip": "solver + Python API", "spack": "solver + Python API", "binary": "solver + Python API",
+            "source": "solver + Python API", "container": "solver + Python API"}
 UV = "https://docs.astral.sh/uv/getting-started/installation/"
 GUI_DOWNLOAD = re.compile(r"\[([^\]]+)\]\((https://github\.com/MatthewBonanni/mallard-gui/releases/latest/download/"
                           r"Mallard-(macos|linux|windows)-[\w.-]+)\)")
@@ -149,7 +157,7 @@ def enumerated(quick, text, version, missing):
 
     def add(cmd, method, anchor, note="", product="solver", **when):
         if cmd is not None:
-            head = {"product": [product]} | ({"method": [method]} if product == "solver" else {})
+            head = {"product": [product]} | ({"method": [method]} if product in ("solver", "everything") else {})
             out.append({"when": head | {k: v if isinstance(v, list) else [v] for k, v in when.items()},
                         "cmd": cmd, "anchor": anchor, "note": note,
                         "installs": INSTALLS[method if product == "solver" else product]})
@@ -205,7 +213,7 @@ def enumerated(quick, text, version, missing):
                 product="everything", machine=["linux", "wsl"], hw="nvidia")
     gui = quick_block(quick, r"^uv tool install mallard-gui$", "the desktop app", missing, optional=True, anywhere=True)
     if gui:
-        needs = (' The app drives a Mallard solver install and needs one: <a href="?product=solver" data-product="solver">'
+        needs = (' The app drives a Mallard solver install and needs one: <a href="?product=solver,gui" data-product="solver">'
                  'install the solver</a> too, here or on a remote machine (the app can install it there).')
         found = set()
         for label, url, os_ in GUI_DOWNLOAD.findall(quick):
@@ -372,7 +380,36 @@ def source_method(quick, text, missing):
             "pic": "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"}
 
 
-def picker(text, package, version):
+def version_facts(listed, version, package, show, missing):
+    """Each version of the site's selector, with the channels that have it: a release's own installation
+    guide (or README, before the guide had its page) names what it shipped; Spack has the versions of
+    package.py; main is built from source, with Spack (mallard@main) or by hand."""
+    spack = set(re.findall(r'^\s*version\(\s*"([^"]+)"', package, re.M))
+    missing.need(version in spack, f"version {version} in package.py")
+    out = []
+    for title in listed or [version]:
+        if title == "main":
+            out.append({"id": "main", "spack": "main" in spack, "source": True, "verify": True,
+                        "pysource": show("HEAD", "tools/pyproject.toml") is not None})
+            continue
+        guide = show(f"v{title}", "docs/installation.md") or show(f"v{title}", "README.md") or ""
+        if not missing.need(guide, f"the installation guide of v{title}"):
+            continue
+        out.append({
+            "id": title, "spack": title in spack, "source": True,
+            "pip": "install mallard-solver" in guide, "python": "install mallard-python" in guide,
+            "gui": "mallard-solver[gui" in guide, "cuda": bool(re.search(r"mallard-solver\[(gui,)?cuda\]", guide)),
+            "binary": ["mpich"] + (["openmpi"] if "mpi=openmpi" in guide else []) if "releases/download" in guide else [],
+            "container": "ghcr.io/matthewbonanni/mallard" in guide, "apptainer": "apptainer pull" in guide,
+            "verify": "install verify" in guide,
+            # the Python package alone from Git: its pyproject.toml (pure Python, no compiler)
+            "pysource": show(f"v{title}", "tools/pyproject.toml") is not None,
+            "submodules": "toml11" in (show(f"v{title}", ".gitmodules") or "")})
+    missing.need(any(v["id"] == version for v in out), f"the latest release {version} among the versions")
+    return out
+
+
+def picker(text, package, version, listed=None, show=lambda tag, path: None):
     """The picker, with its data, generated from the guide and the Spack package: Markdown for the top of
     the installation page."""
     missing = Missing()
@@ -385,11 +422,13 @@ def picker(text, package, version):
     data = {"version": version, "rows": ROWS, "gpus": GPUS,
             "entries": enumerated(quick, text, version, missing),
             "spack": spack_method(quick, text, package, missing),
-            "source": source_method(quick, text, missing)}
+            "source": source_method(quick, text, missing),
+            "versions": version_facts(listed, version, package, show, missing)}
     if missing:
         raise SystemExit("install picker: Mallard's docs/installation.md or Spack package no longer has\n  "
                          + "\n  ".join(missing))
     products = {p for e in data["entries"] for p in e["when"]["product"]} | {"solver"}
+    data["noPython"] = ["binary", "source"]
     methods = {m for e in data["entries"] for m in e["when"].get("method", [])} | {"spack", "source"}
     keep = {"product": products, "method": methods}
     data["rows"] = [dict(r, options=[o for o in r["options"] if o[0] in keep.get(r["id"], [o[0]])]) for r in ROWS]
