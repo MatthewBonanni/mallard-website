@@ -205,15 +205,19 @@ On a cluster, `spack install mallard` builds it for your compilers, MPI, and GPU
 
 ## Mission
 
-- SOTA high-order numerics
-- Comprehensive SOTA physical modeling
-- SOTA performance and near-perfect scaling
-- The flexibility of an unstructured solver with the performance of a structured one
-- The easiest open-source CFD code to install and use for beginners, while still being the most advanced open-source CFD code for PhDs
-- Usable for production workloads and for academic research
-- Compatibility with all hardware accelerators
-- The most rigorously validated open-source CFD code in existence
-- The thoroughly documented open-source CFD code in existence
+Mallard's mission is to be a highly capable free CFD solver which offers:
+- state-of-the-art high-order numerics
+- comprehensive state-of-the-art physical modeling
+- state-of-the-art performance and near-perfect scaling on any hardware accelerator
+- the flexibility of an unstructured solver with the performance of a structured one
+
+while also being:
+- the easiest open-source CFD code to install and use
+- usable for both academic research and production workloads
+- the most rigorously validated open-source CFD code in existence
+- the thoroughly documented open-source CFD code in existence
+
+It may never achieve all of these goals, but with rapid iteration and comprehensive CI testing it may approach them asymptotically.
 
 ## Citing Mallard
 
