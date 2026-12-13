@@ -217,7 +217,7 @@ while also being:
 - the easiest open-source CFD code to install and use
 - usable for both academic research and production workloads
 - the most rigorously validated open-source CFD code in existence
-- the thoroughly documented open-source CFD code in existence
+- the most thoroughly documented open-source CFD code in existence
 
 It may never achieve all of these goals, but with rapid iteration and comprehensive CI testing it may approach them asymptotically.
 
