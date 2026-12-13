@@ -26,7 +26,7 @@
           <a href="{{ 'docs/tutorials/' | url }}" class="md-button md-button--primary">Tutorials</a>
           <a href="{{ 'validation/' | url }}" class="md-button">Verification and validation</a>
           <a href="{{ 'gallery/' | url }}" class="md-button">Gallery</a>
-          <div class="mallard-hero__release">Documentation of Mallard's main branch; latest release {{ config.extra.mallard_version }}</div>
+          <div class="mallard-hero__release">{% if config.extra.root_url %}Documentation of Mallard {{ config.extra.current_version }}{% else %}Documentation of Mallard's main branch{% endif %}; latest release {{ config.extra.mallard_version }}</div>
         </div>
         <div class="mallard-hero__media">
           <a href="{{ 'gallery/#riemann-4k' | url }}">
