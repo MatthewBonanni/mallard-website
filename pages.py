@@ -44,6 +44,7 @@ DESCRIPTIONS = {
     "guide/input_files.md": "How a Mallard input file is organized: its tables, numbers, vectors and expressions, units, and the other commands.",
     "guide/expressions.md": "Mallard's expression language, kexpr: variables, operators, functions and statements for initial and boundary states, sources, regions and probe curves.",
     "guide/convergence.md": "Grid convergence in Mallard: mallard post convergence reports the observed order, Richardson extrapolation and the grid convergence index.",
+    "guide/campaigns.md": "Parameter studies in Mallard: mallard campaign plans, runs, resumes and collects sweeps, sampled designs, mesh studies and continuations, locally or on Slurm, PBS or Kubernetes.",
     "guide/features.md": "Which Mallard features combine: each pair marked validated, verified, implemented, rejected or untested, linked to its evidence.",
     "guide/support.md": "What Mallard's CI builds and runs on each compiler, platform, GPU backend and build option, and how often.",
     "guide/meshes.md": "Generated, Gmsh and HDF5 meshes in Mallard: cell types, stretching, periodic boundaries and curved high-order boundaries.",
