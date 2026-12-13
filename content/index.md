@@ -203,6 +203,24 @@ On a cluster, `spack install mallard` builds it for your compilers, MPI, and GPU
 
 `mallard list templates` lists ready-to-run cases; `mallard new cylinder` creates one with its mesh, run, and plot scripts. `mallard check input.toml` checks a case before a long run, and `mallard ctl <run-dir> status|stop` steers it while it runs. [First simulation](docs/tutorials/first_simulation.md) walks through the input, the output, and the comparison with the exact solution; the [tutorials](docs/tutorials/index.md) continue from there.
 
+## Mission
+
+Mallard's mission is to be a free and open source CFD solver that offers:
+
+- state-of-the-art high-order numerics
+- comprehensive state-of-the-art physical modeling
+- state-of-the-art performance and near-perfect scaling on any hardware accelerator
+- the flexibility of an unstructured solver with the performance of a structured one
+
+while also being:
+
+- the easiest open-source CFD code to install and use
+- usable for both academic research and production workloads
+- the most rigorously validated open-source CFD code in existence
+- the most thoroughly documented open-source CFD code in existence
+
+It may never achieve all of these goals, but with rapid iteration and comprehensive CI testing it may approach them asymptotically.
+
 ## Citing Mallard
 
 Mallard is archived on Zenodo at [doi:10.5281/zenodo.23112953](https://doi.org/10.5281/zenodo.23112953), which covers all versions; each release also has its own DOI. Cite the software using [`CITATION.cff`](https://github.com/MatthewBonanni/mallard/blob/main/CITATION.cff) (GitHub's "Cite this repository" button), and cite the papers behind the methods you use; the [Bibliography](docs/references.md) lists them and where Mallard uses them.
