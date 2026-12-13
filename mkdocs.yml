@@ -149,6 +149,7 @@ nav:
       - Probes and monitors: docs/guide/probes.md
       - Statistics: docs/guide/statistics.md
       - Grid convergence: docs/guide/convergence.md
+      - Campaigns: docs/guide/campaigns.md
       - Running and controlling jobs: docs/guide/running.md
       - Running in parallel: docs/guide/parallel.md
       - Performance: docs/guide/performance.md
