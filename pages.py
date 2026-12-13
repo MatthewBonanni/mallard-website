@@ -215,7 +215,13 @@ def main():
     if release:
         package = subprocess.run(["git", "-C", checkout, "show", f"{docs_ref}:{SPACK_PACKAGE}"], check=True,
                                  capture_output=True, text=True).stdout
-        widget = picker(pages["installation.md"][1], package, release)
+        def show(tag, path):
+            r = subprocess.run(["git", "-C", checkout, "show", f"{tag}:{path}"], capture_output=True, text=True)
+            return r.stdout if r.returncode == 0 else None
+
+        # the version selector's list (build.sh): the picker installs any of them
+        listed = [v["title"] for v in json.loads(os.environ.get("MALLARD_PICKER_VERSIONS") or "[]")]
+        widget = picker(pages["installation.md"][1], package, release, listed, show)
         (content / "install.md").write_text(redirect())
     for page, (repo_path, text) in pages.items():
         text = rewrite(page, repo_path, text)

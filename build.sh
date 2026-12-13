@@ -66,9 +66,9 @@ assemble() {
 }
 
 # Site: main, with the install picker of the installation page (install_picker.py) for the latest release
-export MALLARD_RELEASE="$version"
+export MALLARD_RELEASE="$version" MALLARD_PICKER_VERSIONS="$versions"
 assemble "$here" "$main_ref" "$main_ref"
-unset MALLARD_RELEASE
+unset MALLARD_RELEASE MALLARD_PICKER_VERSIONS
 # Not --quiet: it hides the warnings that --strict turns into errors
 (cd "$here" && MALLARD_VERSION="$version" MALLARD_VERSIONS="$versions" MALLARD_CURRENT_VERSION="main" \
     mkdocs build --strict -f mkdocs.build.yml)

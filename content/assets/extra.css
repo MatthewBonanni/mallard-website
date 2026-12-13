@@ -634,13 +634,40 @@ body { font-feature-settings: var(--m-font-features); -webkit-font-smoothing: an
   border: 1px solid var(--m-border-strong); border-radius: var(--m-radius-md); background: var(--m-bg);
   color: var(--m-text); transition: border-color 0.12s, background-color 0.12s;
 }
-.md-typeset .mallard-install__options button:hover:not(:disabled) { border-color: var(--m-accent); }
+.md-typeset .mallard-install__options button:hover:not([aria-disabled="true"]) { border-color: var(--m-accent); }
 .md-typeset .mallard-install__options button[aria-checked="true"] {
   background: var(--m-accent); border-color: var(--m-accent); color: var(--m-on-accent); font-weight: 600;
 }
-.md-typeset .mallard-install__options button:disabled {
+.md-typeset .mallard-install__options button[aria-disabled="true"] {
   cursor: not-allowed; color: var(--m-text-muted); background: transparent; border-style: dashed; opacity: 0.6;
 }
+/* The solver's Python API: checked, locked, and saying why */
+.md-typeset .mallard-install__options button[aria-checked="true"][aria-disabled="true"] {
+  background: color-mix(in srgb, var(--m-accent) 14%, transparent); border-color: var(--m-accent); border-style: dashed;
+  color: var(--m-text); opacity: 1; font-weight: 600;
+}
+.md-typeset .mallard-install__options--compact { grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr)); }
+.md-typeset .mallard-install__sub { display: block; font-size: 0.58rem; font-weight: 400; opacity: 0.85; }
+.md-typeset .mallard-install__sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.md-typeset .mallard-install__hint {
+  display: block; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 0.6rem;
+}
+/* The first row picks several: a check box in each option */
+.md-typeset .mallard-install__box {
+  position: relative; display: inline-block; vertical-align: -0.12em; width: 0.65rem; height: 0.65rem;
+  margin-right: 0.4rem; border: 1.5px solid currentColor; border-radius: 0.15rem; box-sizing: border-box;
+}
+.md-typeset button[aria-checked="true"] > .mallard-install__box { background: currentColor; }
+.md-typeset button[aria-checked="true"] > .mallard-install__box::after {
+  content: ""; position: absolute; left: 0.17rem; top: 0.03rem; width: 0.14rem; height: 0.3rem;
+  border: solid var(--m-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.md-typeset button[aria-checked="true"][aria-disabled="true"] > .mallard-install__box { color: var(--m-accent); }
+.md-typeset button[aria-checked="true"][aria-disabled="true"] > .mallard-install__box::after { border-color: var(--m-surface); }
+.md-typeset .mallard-install__row.is-off .mallard-install__label { opacity: 0.6; }
+.md-typeset .mallard-install.is-empty .highlight { display: none; }
 .md-typeset .mallard-install__more { margin: var(--m-space-3) 0 0; border: 0; border-left: 0; background: none; font-size: inherit; }
 .md-typeset .mallard-install__more[hidden] { display: none; }
 .md-typeset .mallard-install__more > summary {
