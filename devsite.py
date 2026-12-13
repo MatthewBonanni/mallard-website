@@ -3,15 +3,18 @@
 
     devsite.py COPY OUT_DIR PATH      before pages.py assembles the release's pages
 
-build.sh copies mkdocs.yml, pages.py, hooks/, overrides/, data/ and content's assets/,
-docs/ and examples.json into COPY; this script points the copy's site at OUT_DIR
-(out/v0.9.0) and its site URL at PATH (v0.9.0/), and makes the pages it leaves out
-(home, gallery, validation, install picker, API reference), which only the root site (main) has, links
-to the root's. The dashboard measures main, so its links to documentation pages go to the root's too.
+build.sh copies mkdocs.yml, pages.py, hooks/, overrides/, data/, the pages of content/
+(home, gallery, validation, missing) and its assets/, docs/ and examples.json into COPY;
+this script points the copy's site at OUT_DIR (out/v0.9.0) and its site URL at PATH
+(v0.9.0/). Home, gallery and validation are the same in every version; hooks/versions.py
+takes their media from the root site (extra.root_url). The API reference, generated
+from main only, is a link to the root's. The dashboard measures main, so its links to
+documentation pages go to the root's too.
 """
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def main():
@@ -20,12 +23,10 @@ def main():
     site = re.search(r"^site_url: (\S+)$", config, re.M).group(1)
     config = config.replace(f"site_url: {site}", f"site_url: {site}{path}", 1)
     config = re.sub(r"^site_dir: .*$", f"site_dir: {out}", config, flags=re.M)
-    for page, url in (("index.md", ""), ("validation.md", "validation/"), ("gallery.md", "gallery/"), ("install.md", "install/"),
-                      ("docs/api/index.html", "docs/api/")):
-        config = re.sub(rf"^( *- [^:\n]+: ){re.escape(page)}$", rf"\g<1>{site}{url}", config, flags=re.M)
-    config = config.replace("      redirect_maps:\n", "      redirect_maps:\n        index.md: docs/installation.md\n", 1)
-    # The logo and the site name go to the root site's home page, which a release does not have
-    config = config.replace("\nextra:\n", f"\nextra:\n  homepage: {site}\n", 1)
+    config = re.sub(r"^( *- [^:\n]+: )docs/api/index\.html$", rf"\g<1>{site}docs/api/", config, flags=re.M)
+    # install/, the install picker's former page, redirects to the installation page (pages.py does it for the root)
+    config = config.replace("      redirect_maps:\n", "      redirect_maps:\n        install.md: docs/installation.md\n", 1)
+    config = config.replace("\nextra:\n", f"\nextra:\n  root_url: {urlsplit(site).path}\n", 1)
     # A release keeps its own guide/quick_start.md, where it has one
     config = config.replace("        docs/guide/quick_start.md: docs/installation.md\n", "", 1)
     (copy / "mkdocs.yml").write_text(config)

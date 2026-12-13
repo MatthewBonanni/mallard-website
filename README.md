@@ -48,13 +48,15 @@ this repository and commits it; it holds only commit and pull request references
 
 ## Versions
 
-The site documents Mallard's `main` branch at its root. `build.sh` also builds the documentation pages of every
-release that has the user guide (`docs/guide/`) under its own path, e.g. `v0.9.0/` (`devsite.py` adapts a copy of
-this repository for each: home, gallery, validation and the API reference link to the root's), so every such
-release stays reachable. A selector in the header (`content/assets/versions.js`) lists `main` (development) first,
-then the releases, newest (latest) first. Switching keeps the page and its anchor; where the other version lacks the
-page, it opens the closest ancestor that version has, else its documentation index. `MALLARD_MAIN_REF=<ref>` builds
-another ref as `main`, for previews.
+The site documents Mallard's `main` branch at its root. `build.sh` also builds every release that has the user
+guide (`docs/guide/`) under its own path, e.g. `v0.9.0/` (`devsite.py` adapts a copy of this repository for each):
+its documentation pages, and the home, gallery and validation pages, the same in every version, with their media
+from the root's (`hooks/versions.py`); the API reference links to the root's. A selector in the header
+(`content/assets/versions.js`) lists `main` (development) first, then the releases, newest (latest) first.
+Switching keeps the page and its anchor. A version without the page is marked in the menu ("added in 0.11.0") and
+leads to its `missing/` page, which says so and links the page in the nearest version that has it; each version's
+`assets/pages.json` lists its pages and renames. `MALLARD_MAIN_REF=<ref>` builds another ref as `main`, for
+previews.
 
 ## Building locally
 

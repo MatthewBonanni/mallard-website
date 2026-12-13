@@ -602,6 +602,10 @@ body { font-feature-settings: var(--m-font-features); -webkit-font-smoothing: an
 .mallard-version__item[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 .mallard-version__title { font-variant-numeric: tabular-nums; }
 .mallard-version__note { margin-left: auto; padding-left: var(--m-space-3); font-size: 0.6rem; color: var(--m-text-muted); }
+.mallard-version__item--absent .mallard-version__title { color: var(--m-text-muted); }
+.mallard-version__item--absent .mallard-version__note { font-style: italic; }
+.md-typeset .mallard-missing { max-width: 36rem; margin: var(--m-space-7) auto; }
+.md-typeset .mallard-missing__links { padding-left: 1.2rem; }
 @media screen and (max-width: 44.9375em) {
   .mallard-version__label { display: none; }
 }

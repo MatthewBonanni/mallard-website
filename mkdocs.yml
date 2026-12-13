@@ -72,6 +72,7 @@ hooks:
   - hooks/tokens.py
   - hooks/performance.py
   - hooks/content.py
+  - hooks/versions.py
 
 plugins:
   - search
@@ -93,6 +94,10 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/MatthewBonanni/mallard
+
+# Where the version selector goes when a version lacks the page (hooks/versions.py, assets/versions.js)
+not_in_nav: |
+  missing.md
 
 validation:
   nav:

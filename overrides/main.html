@@ -17,6 +17,9 @@
     {% set description = config.site_description %}
   {% endif %}
   {% set image = config.site_url ~ "assets/og.png" %}
+  {% if page and page.file.src_uri == "missing.md" %}
+    <meta name="robots" content="noindex">
+  {% endif %}
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0f13" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">

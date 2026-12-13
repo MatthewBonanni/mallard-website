@@ -183,9 +183,9 @@ def main():
                 for cand in (p + ".md", (p + "/" if p else "") + "index.md"):
                     if (content / cand).exists() or cand.removeprefix("docs/") in pages:
                         return f"{label}({posixpath.relpath(cand, page_dir)}{frag}{title})"
-                # A release's copy (devsite.py) has only the documentation pages: its links to the root
-                # site's home, gallery, validation and media stay absolute, as intended
-                if (content / "validation.md").exists() or p.startswith("docs/"):
+                # A release's copy (devsite.py) has no media/ nor API reference: its links to the root
+                # site's stay absolute, as intended
+                if "\n  root_url: " not in (site / "mkdocs.yml").read_text() or p.startswith("docs/"):
                     print(f"warning: {page}: no page for {target}")
                 return m.group(0)
             if re.match(r"^[a-z]+:", target) or target.startswith("#") or not path:

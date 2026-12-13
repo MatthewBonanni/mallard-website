@@ -25,9 +25,10 @@ echo "Building the Mallard website (latest release $ref)"
 
 # User guide pages from the Mallard repository (gitignored here), assembled by pages.py.
 # Versions: the site documents Mallard's main branch at its root, and each release that
-# has the user guide (docs/guide/) under its own path, e.g. v0.9.0/, its documentation
-# pages only (home, gallery, validation and the API reference link to the root's). A
-# selector in the header switches between them (assets/versions.js, from MALLARD_VERSIONS).
+# has the user guide (docs/guide/) under its own path, e.g. v0.9.0/: its documentation
+# pages, and the home, gallery and validation pages as at the root (devsite.py; the API
+# reference links to the root's). A selector in the header switches between them
+# (assets/versions.js, from MALLARD_VERSIONS).
 # MALLARD_MAIN_REF overrides the ref documented as main (e.g. to preview a branch).
 main_ref="${MALLARD_MAIN_REF:-}"
 for branch in origin/main main github/main; do
@@ -79,11 +80,13 @@ for tag in ${releases[@]+"${releases[@]}"}; do
     mkdir -p "$rel/content"
     cp -R "$here/mkdocs.yml" "$here/pages.py" "$here/install_picker.py" "$here/hooks" "$here/overrides" "$here/data" "$here/design" "$here/errata" "$rel/"
     cp -R "$here/content/assets" "$here/content/examples.json" "$rel/content/"
+    # the pages that are the same in every version
+    cp "$here/content/index.md" "$here/content/gallery.md" "$here/content/validation.md" "$here/content/missing.md" "$rel/content/"
     # the tracked pages of content/docs (the dashboard, the builder), not the generated ones
     (cd "$here" && git ls-files content/docs | tar -cf - -T -) | tar -xf - -C "$rel"
     python3 "$here/devsite.py" "$rel" "$here/out/$tag" "$tag/"
     assemble "$rel" "$tag" "$tag"
-    (cd "$rel" && MALLARD_VERSION="${tag#v}" MALLARD_VERSIONS="$versions" MALLARD_CURRENT_VERSION="${tag#v}" \
+    (cd "$rel" && MALLARD_VERSION="$version" MALLARD_VERSIONS="$versions" MALLARD_CURRENT_VERSION="${tag#v}" \
         mkdocs build --strict -f mkdocs.build.yml)
 done
 
