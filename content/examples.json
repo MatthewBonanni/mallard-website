@@ -100,6 +100,11 @@
     "image": "media/particle_step_poster.jpg",
     "alt": "Tracers and particles of Stokes numbers 1 and 4 carried over a backward-facing step, over the vorticity of the gas"
   },
+  "ash_plume": {
+    "image": "media/ash_plume_poster.jpg",
+    "alt": "Ash ejected into a buoyant plume in a crosswind, colored by diameter over the gas temperature, and where the ash landed on the ground by diameter",
+    "more": "gallery.md#ash-plume"
+  },
   "pulsed_jet": {
     "image": "media/pulsed_jet_poster.jpg",
     "alt": "Azimuthal vorticity of a pulsed jet launching a train of vortex rings",
