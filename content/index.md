@@ -206,12 +206,14 @@ On a cluster, `spack install mallard` builds it for your compilers, MPI, and GPU
 ## Mission
 
 Mallard's mission is to be a highly capable free CFD solver which offers:
+
 - state-of-the-art high-order numerics
 - comprehensive state-of-the-art physical modeling
 - state-of-the-art performance and near-perfect scaling on any hardware accelerator
 - the flexibility of an unstructured solver with the performance of a structured one
 
 while also being:
+
 - the easiest open-source CFD code to install and use
 - usable for both academic research and production workloads
 - the most rigorously validated open-source CFD code in existence
