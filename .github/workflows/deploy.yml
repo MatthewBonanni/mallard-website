@@ -1,0 +1,25 @@
+# Publish the site when main changes. The site is built and deployed by the Pages
+# workflow of MatthewBonanni/mallard, which this triggers with no ref (the same build
+# as one started by a documentation change on Mallard's main).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Mallard's Pages workflow
+        env:
+          GH_TOKEN: ${{ secrets.MALLARD_PAGES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret MALLARD_PAGES_TOKEN is not set: a fine-grained token with Actions read and write on MatthewBonanni/mallard"
+            exit 1
+          fi
+          gh workflow run pages.yml -R MatthewBonanni/mallard
